@@ -52,7 +52,7 @@ export default function HeroSection({
   contact,
   pageBuilder,
 }: HeroSectionProps) {
-  const displayName = profile?.fullName?.trim() || "Aman Kumar";
+  const displayName = pageBuilder?.brandHeading?.trim() || profile?.fullName?.trim() || "Aman Kumar";
   const nameParts = displayName.split(/\s+/);
   const firstName = nameParts[0] || "Aman";
   const lastName = nameParts.slice(1).join(" ") || "Kumar";
@@ -64,6 +64,7 @@ export default function HeroSection({
   const linkedInUrl = contact?.linkedin ?? "https://www.linkedin.com/in/aman-kumar-254a22215/";
   const resumePath = contact?.resumePath || "/assets/Aman_Kumar_Resume.pdf";
   const heroCopy = pageBuilder ?? {
+    brandHeading: "AMAN WEBHEAD",
     taglineLead: "I build",
     taglineHighlightOne: "high-performing websites",
     taglineHighlightTwo: "e-commerce experiences",

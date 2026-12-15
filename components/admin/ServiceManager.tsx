@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "@/components/BrandLogo";
+
 import { useEffect, useMemo, useState } from "react";
 import DraftPublishControls from "@/components/admin/DraftPublishControls";
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-content-defaults";
@@ -112,7 +114,7 @@ export default function ServiceManager() {
   async function logout() { await fetch("/api/admin/session", { method: "DELETE" }); window.location.replace("/admin/login"); }
 
   return <main className="admin-dashboard admin-profile-page"><header className="admin-topbar">
-    <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} /></a><div className="admin-topbar-center"><span className="admin-live-dot" /> PRIVATE CONTENT STUDIO</div>
+    <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><BrandLogo alt="" /></a><div className="admin-topbar-center"><span className="admin-live-dot" /> PRIVATE CONTENT STUDIO</div>
     <div className="admin-topbar-actions"><a href="/admin" className="admin-quiet-button">Dashboard</a>
           <a href="/admin/builder" className="admin-quiet-button">Website editor</a><a href="/admin/projects" className="admin-quiet-button">Projects</a><a href="/admin/profile" className="admin-quiet-button">Profile</a><a href="/admin/media" className="admin-quiet-button">Media</a>
           <a href="/admin/leads" className="admin-quiet-button">Leads</a><a href="/admin/settings" className="admin-quiet-button">Settings</a><a href="/admin/backups" className="admin-quiet-button">Backups</a><a href="/services?preview=1" target="_blank" rel="noreferrer" className="admin-quiet-button">Preview services ↗</a><button className="admin-quiet-button" type="button" onClick={logout}>Sign out</button></div>

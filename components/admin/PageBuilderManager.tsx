@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
+
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import DraftPublishControls from "@/components/admin/DraftPublishControls";
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-content-defaults";
@@ -14,7 +16,6 @@ import type {
 } from "@/lib/site-content-types";
 
 type Notice = { type: "success" | "error"; message: string } | null;
-const EDITOR_MESSAGE_CHANNEL = "amanwebhead-visual-editor";
 type Device = "desktop" | "tablet" | "mobile";
 type Tab = "content" | "layout";
 type CopyGroup = keyof PageBuilderCopy;
@@ -156,13 +157,6 @@ export default function PageBuilderManager() {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewReady, setPreviewReady] = useState(false);
-  const [previewError, setPreviewError] = useState("");
-  const [previewDevice, setPreviewDevice] = useState<Device>("desktop");
-  const [previewSyncStatus, setPreviewSyncStatus] = useState("Waiting for preview…");
-  const [selectedPreviewLabel, setSelectedPreviewLabel] = useState("");
-  const previewFrameRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -181,73 +175,6 @@ export default function PageBuilderManager() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    if (!previewOpen) return;
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== previewFrameRef.current?.contentWindow) return;
-      const data = event.data as { channel?: string; type?: string; nodeId?: string; message?: string; revision?: number } | null;
-      if (!data || data.channel !== EDITOR_MESSAGE_CHANNEL) return;
-      if (data.type === "ready") {
-        setPreviewReady(true);
-        setPreviewError("");
-        setPreviewSyncStatus("Live editing is ready");
-        return;
-      }
-      if (data.type === "content-applied") {
-        setPreviewSyncStatus("Preview updated live");
-        return;
-      }
-      if (data.type === "content-update-error") {
-        setPreviewSyncStatus(typeof data.message === "string" ? data.message : "Preview update failed");
-        return;
-      }
-      if (data.type === "error") {
-        setPreviewReady(false);
-        setPreviewError(typeof data.message === "string" ? data.message : "The preview could not enter edit mode.");
-        return;
-      }
-      if (data.type === "select" && typeof data.nodeId === "string") {
-        const match = SECTIONS.flatMap((section) => section.targets.map((target) => ({ section, target })))
-          .find((item) => item.target.id === data.nodeId);
-        if (!match) return;
-        setSectionId(match.section.id);
-        setTargetId(match.target.id);
-        setTab(data.nodeId.includes(".element.") ? "content" : "layout");
-        setSelectedPreviewLabel(match.target.label);
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [previewOpen]);
-
-  useEffect(() => {
-    if (!previewOpen || !previewReady) return;
-    previewFrameRef.current?.contentWindow?.postMessage({
-      channel: EDITOR_MESSAGE_CHANNEL,
-      type: "select-node",
-      nodeId: targetId,
-    }, window.location.origin);
-  }, [previewOpen, previewReady, targetId]);
-
-  // Stream unsaved edits into the authenticated preview. Debouncing keeps
-  // rapid typing smooth while still updating the canvas almost immediately.
-  useEffect(() => {
-    if (!previewOpen || !previewReady || loading) return;
-    const frameWindow = previewFrameRef.current?.contentWindow;
-    if (!frameWindow) return;
-
-    setPreviewSyncStatus("Updating preview…");
-    const timeout = window.setTimeout(() => {
-      frameWindow.postMessage({
-        channel: EDITOR_MESSAGE_CHANNEL,
-        type: "content-update",
-        content,
-      }, window.location.origin);
-    }, 90);
-
-    return () => window.clearTimeout(timeout);
-  }, [content, loading, previewOpen, previewReady]);
 
   const selectedSection = SECTIONS.find((item) => item.id === sectionId) ?? SECTIONS[0];
   const selectedTarget = selectedSection.targets.find((item) => item.id === targetId) ?? selectedSection.targets[0];
@@ -308,7 +235,7 @@ export default function PageBuilderManager() {
       if (response.status === 401) { window.location.replace("/admin/login"); return; }
       if (!response.ok) throw new Error(result.error || "Could not save website changes.");
       setContent(result.content as SiteContent); setDirty(false);
-      setNotice({ type: "success", message: "Changes saved as a draft. The live preview stays in sync." });
+      setNotice({ type: "success", message: "Changes saved as a draft. Preview the website before publishing." });
       window.dispatchEvent(new Event("amanwebhead:drafts-saved"));
     } catch (error) {
       setNotice({ type: "error", message: error instanceof Error ? error.message : "Could not save website changes." });
@@ -319,7 +246,7 @@ export default function PageBuilderManager() {
     window.location.replace("/admin/login");
   }
   function selectSection(next: Section) {
-    setSectionId(next.id); setTargetId(next.targets[0].id); setTab("content"); setSelectedPreviewLabel("");
+    setSectionId(next.id); setTargetId(next.targets[0].id); setTab("content");
   }
 
   const skillsText = useMemo(() => content.skills.join("\n"), [content.skills]);
@@ -328,8 +255,11 @@ export default function PageBuilderManager() {
   function renderContentEditor() {
     if (sectionId === "hero") return (
       <>
-        <EditorGroup title="Your identity" description="These fields control the large name and supporting line in the opening section.">
-          <Field label="Your name" value={content.profile.fullName} onChange={(value) => updateProfile("fullName", value)} hint="Use first and last name for the animated heading." />
+        <EditorGroup title="Brand heading" description="This is the large animated wordmark-style heading shown in the homepage hero. It is separate from your personal name used in profile details and SEO.">
+          <Field label="Hero display heading" value={content.pageBuilder.copy.hero.brandHeading} onChange={(value) => updateCopy("hero", "brandHeading", value)} hint="Example: AMAN WEBHEAD" />
+        </EditorGroup>
+        <EditorGroup title="Your professional identity" description="These details are used across your profile, experience and structured data.">
+          <Field label="Your full name" value={content.profile.fullName} onChange={(value) => updateProfile("fullName", value)} hint="Your personal name, separate from the brand heading." />
           <Field label="Professional title" value={content.profile.role} onChange={(value) => updateProfile("role", value)} />
           <Field label="Experience text" value={content.profile.experienceLabel} onChange={(value) => updateProfile("experienceLabel", value)} />
           <Field label="Location" value={content.profile.location} onChange={(value) => updateProfile("location", value)} />
@@ -441,7 +371,7 @@ export default function PageBuilderManager() {
   return (
     <main className="admin-dashboard admin-page-builder-page aw-website-editor">
       <header className="admin-topbar">
-        <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} /></a>
+        <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><BrandLogo alt="" /></a>
         <div className="admin-topbar-center"><span className="admin-live-dot" /> WEBSITE EDITOR</div>
         <nav className="admin-topbar-actions" aria-label="Admin navigation">
           <a href="/admin" className="admin-quiet-button">Dashboard</a>
@@ -461,10 +391,7 @@ export default function PageBuilderManager() {
             <p className="admin-page-description">Choose a section, change its content or adjust its spacing. You don't need to understand the page structure to make edits.</p>
           </div>
           <div className="admin-builder-heading-actions">
-            <button type="button" className={`admin-quiet-button aw-editor-live-toggle${previewOpen ? " is-active" : ""}`} onClick={() => { setPreviewOpen((open) => !open); setPreviewReady(false); setPreviewError(""); }}>
-              {previewOpen ? "Hide live preview" : "Live preview & click to edit"}
-            </button>
-            <a href="/?preview=1" target="_blank" rel="noreferrer" className="admin-quiet-button">Preview ↗</a>
+            <a href="/?preview=1" target="_blank" rel="noreferrer" className="admin-quiet-button">Preview website ↗</a>
             <button type="button" className="admin-save-button" onClick={saveDraft} disabled={saving || loading || !dirty}>{saving ? "Saving…" : "Save changes"}</button>
           </div>
         </div>
@@ -472,7 +399,7 @@ export default function PageBuilderManager() {
         {notice ? <div className={`admin-notice admin-notice--${notice.type}`} role={notice.type === "error" ? "alert" : "status"}>{notice.message}</div> : null}
         <DraftPublishControls hasUnsavedChanges={dirty} />
 
-        <div className={`aw-editor-workspace${previewOpen ? " has-live-preview" : ""}`}>
+        <div className="aw-editor-workspace">
           <aside className="aw-editor-sections">
             <div className="aw-editor-side-heading"><span className="admin-section-kicker">YOUR HOMEPAGE</span><strong>Choose a section</strong><p>Select the part of the website you want to change.</p></div>
             <div className="aw-editor-section-list">
@@ -487,42 +414,9 @@ export default function PageBuilderManager() {
             <div className="aw-editor-help-card"><strong>Need to edit project images?</strong><p>Open Projects to manage project cards, screenshots and videos.</p><a href="/admin/projects">Open Projects ↗</a></div>
           </aside>
 
-          {previewOpen ? (
-            <section className="aw-live-preview-panel" aria-label="Live website preview">
-              <header className="aw-live-preview-header">
-                <div>
-                  <strong>Live website preview</strong>
-                  <small>{previewReady ? `${selectedPreviewLabel ? `Selected: ${selectedPreviewLabel} · ` : ""}${previewSyncStatus}` : (previewError || "Connecting to your secure draft preview…")}</small>
-                </div>
-                <button type="button" className="admin-quiet-button" onClick={() => { setPreviewOpen(false); setPreviewReady(false); }}>Close</button>
-              </header>
-              <div className="aw-live-preview-toolbar">
-                {(["desktop", "tablet", "mobile"] as Device[]).map((item) => (
-                  <button type="button" key={item} className={previewDevice === item ? "is-active" : ""} onClick={() => setPreviewDevice(item)}>
-                    {item === "desktop" ? "Desktop" : item === "tablet" ? "Tablet" : "Mobile"}
-                  </button>
-                ))}
-                <span className={`aw-live-preview-status${previewReady ? " is-ready" : ""}`}><i />{previewReady ? "Connected · Live" : "Connecting"}</span>
-              </div>
-              <div className={`aw-live-preview-viewport is-${previewDevice}`}>
-                <iframe
-                  ref={previewFrameRef}
-                  src="/?preview=1&builder=1"
-                  title="AmanWebHead live draft preview — click an outlined area to select it"
-                  onLoad={() => {
-                    setPreviewReady(false);
-                    setPreviewError("");
-                    window.setTimeout(() => previewFrameRef.current?.contentWindow?.postMessage({ channel: EDITOR_MESSAGE_CHANNEL, type: "ping" }, window.location.origin), 300);
-                  }}
-                />
-              </div>
-              <p className="aw-live-preview-help">Click an outlined section, column or element to select it. Content and spacing edits appear here as you type; save to keep them as a draft, then publish when ready.</p>
-            </section>
-          ) : null}
-
           <section className="aw-editor-panel">
             <header className="aw-editor-panel-heading">
-              <div><span className="admin-section-kicker">EDIT SECTION</span><h2>{selectedSection.label}</h2><p>{selectedPreviewLabel ? `Selected from preview: ${selectedPreviewLabel}. ` : ""}{selectedSection.description}</p></div>
+              <div><span className="admin-section-kicker">EDIT SECTION</span><h2>{selectedSection.label}</h2><p>{selectedSection.description}</p></div>
               <span className="aw-editor-section-number">{String(SECTIONS.findIndex((item) => item.id === sectionId) + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")}</span>
             </header>
 

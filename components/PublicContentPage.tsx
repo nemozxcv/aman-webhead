@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./public-content-pages.module.css";
+import BrandLogo from "./BrandLogo";
 import type { SiteProfile } from "../lib/site-content-types";
 
 export type PublicContentPageKey = "about" | "experience" | "services";
@@ -42,7 +43,7 @@ export default function PublicContentPage({
 
       <header className={styles.header}>
         <a href="/" className={styles.wordmark} aria-label="AmanWebHead home">
-          <img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} />
+          <BrandLogo alt="" priority />
         </a>
         <nav className={styles.navigation} aria-label="Main navigation">
           {NAVIGATION.map((item) => (
@@ -65,7 +66,7 @@ export default function PublicContentPage({
 
       <footer className={styles.footer}>
         <div>
-          <span className={styles.footerMark}><img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} /></span>
+          <span className={styles.footerMark}><BrandLogo alt="" /></span>
           <p>{profile.fullName} · AmanWebHead</p>
         </div>
         <nav aria-label="Footer navigation">

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function AdminLoginPage() {
   return (
     <main className="admin-login-wrap">
       <div className="admin-login-card">
-        <div className="admin-brand-mark"><img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} /></div>
+        <div className="admin-brand-mark"><BrandLogo alt="AmanWebHead" priority /></div>
         <p className="admin-eyebrow">AMANWEBHEAD · PRIVATE AREA</p>
         <h1>Welcome back.</h1>
         <p className="admin-login-copy">Sign in to manage your portfolio content and projects.</p>

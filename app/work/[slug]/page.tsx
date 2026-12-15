@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import BrandLogo from "@/components/BrandLogo";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import styles from "./case-study.module.css";
@@ -132,7 +133,7 @@ export default async function ProjectCaseStudyPage({ params, searchParams }: Pag
 
       <header className={styles.header}>
         <a href={preview ? "/?preview=1#projects" : "/#projects"} className={styles.wordmark} aria-label="Back to AmanWebHead portfolio">
-          <img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} />
+          <BrandLogo alt="" priority />
         </a>
         <a href={preview ? "/?preview=1#projects" : "/#projects"} className={styles.backLink}>
           <span aria-hidden="true">←</span> Back to selected work

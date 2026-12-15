@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "@/components/BrandLogo";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectContent, ProjectMedia } from "@/lib/project-types";
 
@@ -229,7 +231,7 @@ export default function MediaLibrary() {
   return (
     <main className="admin-dashboard admin-media-page">
       <header className="admin-topbar">
-        <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} /></a>
+        <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><BrandLogo alt="" /></a>
         <div className="admin-topbar-center"><span className="admin-live-dot" /> PRIVATE CONTENT STUDIO</div>
         <div className="admin-topbar-actions">
           <a href="/admin" className="admin-quiet-button">Dashboard</a>

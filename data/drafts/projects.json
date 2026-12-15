@@ -450,5 +450,56 @@
     "layoutPreset": "standard",
     "featured": false,
     "published": true
+  },
+  {
+    "id": "wordpress-website",
+    "title": "Orange Events",
+    "subtitle": "WordPress / Website",
+    "description": "A vibrant, immersive website experience for Orange Events & Conferences, designed to bring its creative event portfolio to life.",
+    "proofPoints": [],
+    "tech": "WordPress, PHP",
+    "tags": [
+      "WordPress",
+      "PHP",
+      "GSAP",
+      "Responsive Design"
+    ],
+    "github": "https://orangeevents.in/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://orangeevents.in/"
+      }
+    ],
+    "images": [],
+    "imageAlts": [],
+    "media": [
+      {
+        "id": "097e9021-Orange-Events_-Experience-That-Inspires.png",
+        "type": "image",
+        "src": "/uploads/projects/097e9021-Orange-Events_-Experience-That-Inspires.png",
+        "alt": "Orange Events Experience That Inspires"
+      }
+    ],
+    "metric": "Responsive website experience",
+    "pipeline": [
+      "DISCOVER",
+      "STRUCTURE",
+      "DEVELOP",
+      "INTEGRATE",
+      "OPTIMISE"
+    ],
+    "clientName": "Orange Events",
+    "projectYear": "2026",
+    "duration": "3 weeks",
+    "myRole": "Website Developer",
+    "industry": "Events & Hospitality",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "visual-first",
+    "featured": false,
+    "published": true
   }
 ]

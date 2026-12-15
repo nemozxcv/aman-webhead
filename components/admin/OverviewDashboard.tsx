@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "@/components/BrandLogo";
+
 import { useCallback, useEffect, useState } from "react";
 
 type ActivityItem = {
@@ -96,7 +98,7 @@ export default function OverviewDashboard() {
   return (
     <main className="admin-dashboard admin-overview-page">
       <header className="admin-topbar">
-        <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} /></a>
+        <a className="admin-wordmark" href="/" aria-label="AmanWebHead home"><BrandLogo alt="" /></a>
         <div className="admin-topbar-center"><span className="admin-live-dot" /> PRIVATE CONTENT STUDIO</div>
         <nav className="admin-topbar-actions" aria-label="Admin navigation">
           <a href="/admin/builder" className="admin-quiet-button">Website editor</a>

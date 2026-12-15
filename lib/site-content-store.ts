@@ -161,7 +161,7 @@ function validatePageBuilder(value: unknown): PageBuilderContent {
     return result;
   };
   const copy = {
-    hero: readGroup("hero", ["taglineLead", "taglineHighlightOne", "taglineHighlightTwo", "taglineHighlightThree", "taglineTail", "primaryCta", "linkedinCta", "resumeCta"]),
+    hero: readGroup("hero", ["brandHeading", "taglineLead", "taglineHighlightOne", "taglineHighlightTwo", "taglineHighlightThree", "taglineTail", "primaryCta", "linkedinCta", "resumeCta"]),
     projects: readGroup("projects", ["eyebrow", "headingLead", "headingAccent"]),
     disciplines: readGroup("disciplines", ["eyebrow", "meta", "headingLead", "headingAccent"]),
     skills: readGroup("skills", ["eyebrow", "meta", "headingLead", "headingAccent", "description"]),
@@ -212,7 +212,7 @@ export function validateSiteContent(input: unknown): SiteContent {
     throw new Error("Add between 1 and 12 professional experience entries.");
   }
   if (profile.fullName.split(/\s+/).length < 2) {
-    throw new Error("Full name must contain at least a first and last name for the animated hero heading.");
+    throw new Error("Full name must contain at least a first and last name.");
   }
 
   const experience: ExperienceEntry[] = input.experience.map((entry, index) => {

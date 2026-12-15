@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import ScrollToPlugin from "gsap/ScrollToPlugin";
 import { HoverScrambleText } from "./ui/HoverScrambleText";
+import BrandLogo from "./BrandLogo";
 import { getLenis } from "../lib/lenisInstance";
 import { power4InOut } from "../lib/scrollTarget";
 import type { SiteProfile } from "../lib/site-content-types";
@@ -13,7 +14,7 @@ gsap.registerPlugin(ScrollToPlugin);
 /* ─────────────────────────────────────────────────────────────────────
    Footer — a quiet, classy sign-off, not a marketing block.
 
-   Three balanced zones on a 1fr/auto/1fr grid (the brand wordmark doubles as
+   Three balanced zones on a 1fr/auto/1fr grid (the {A} monogram doubles as
    back-to-top, the status line is dead-centered, the stack credit sits
    right), over a quiet copyright sub-row. Surface is a touch darker than
    --surface-0 so it reads as the floor of the page.
@@ -73,7 +74,7 @@ export default function Footer({ profile, stackLine = "WordPress · Shopify · R
     <footer className="site-footer" id="footer" data-builder-node="footer.section">
       <div className="footer-row" data-builder-node="footer.column.row">
         <button type="button" className="footer-logo" onClick={backToTop} aria-label="Back to top">
-          <img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} />
+          <BrandLogo alt="" />
         </button>
 
         <span className="footer-status">

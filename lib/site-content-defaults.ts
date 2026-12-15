@@ -534,6 +534,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   pageBuilder: {
     copy: {
       hero: {
+        brandHeading: "AMAN WEBHEAD",
         taglineLead: "I build",
         taglineHighlightOne: "high-performing websites",
         taglineHighlightTwo: "e-commerce experiences",

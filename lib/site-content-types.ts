@@ -92,6 +92,7 @@ export interface BuilderResponsiveSpacing {
 
 export interface PageBuilderCopy {
   hero: {
+    brandHeading: string;
     taglineLead: string;
     taglineHighlightOne: string;
     taglineHighlightTwo: string;

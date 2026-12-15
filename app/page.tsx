@@ -13,6 +13,7 @@ import ScrollToPlugin from "gsap/ScrollToPlugin";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import AboutSection from "../components/AboutSection";
 import ContactSection from "../components/ContactSection";
+import BrandLogo from "../components/BrandLogo";
 import Footer from "../components/Footer";
 import EditorPreviewBridge from "../components/EditorPreviewBridge";
 import HeadlineReveal from "../components/HeadlineReveal";
@@ -558,12 +559,13 @@ export default function Home() {
             href="#hero"
             className="nav-logo"
             id="nav-logo"
+            aria-label="AmanWebHead home"
             onClick={(event) => {
               event.preventDefault();
               travelTo(0, event.detail === 0);
             }}
           >
-            <img src="/assets/aman-nemo-monogram-logo.webp" alt="Aman Nemo" width={340} height={50} />
+            <BrandLogo alt="" priority />
           </a>
 
           <ul className="nav-links">
