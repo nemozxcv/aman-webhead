@@ -18,6 +18,7 @@ import Footer from "../components/Footer";
 import EditorPreviewBridge from "../components/EditorPreviewBridge";
 import HeadlineReveal from "../components/HeadlineReveal";
 import HeroSection from "../components/HeroSection";
+import StaticPreLoader from "../components/StaticPreLoader";
 import InViewMount from "../components/InViewMount";
 import PipelineGrid from "../components/PipelineGrid";
 import ScrollVelocitySkew from "../components/ScrollVelocitySkew";
@@ -93,9 +94,6 @@ const GravityPit = dynamic(() => import("../components/GravityPit"), {
   ssr: false,
 });
 const PreLoader = dynamic(() => import("../components/PreLoader"), {
-  ssr: false,
-});
-const StaticPreLoader = dynamic(() => import("../components/StaticPreLoader"), {
   ssr: false,
 });
 

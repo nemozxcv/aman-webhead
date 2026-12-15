@@ -4572,3 +4572,13 @@ canvas.glass-image-canvas {
     display: inline-flex;
   }
 }
+
+
+/* Mobile fail-open: do not let the server-rendered safety mask hide the page
+   while the client bundle is still loading or if hydration cannot complete.
+   The lightweight StaticPreLoader takes over once the app has initialised. */
+@media (max-width: 899px), (pointer: coarse) {
+  #preloader-mask {
+    display: none !important;
+  }
+}
