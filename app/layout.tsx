@@ -3,7 +3,7 @@ import Script from "next/script";
 import { Inter, Space_Grotesk, JetBrains_Mono, Instrument_Serif, Montserrat } from "next/font/google";
 import SmoothScroll from "../components/SmoothScroll";
 import CursorReticle from "../components/CursorReticle";
-import MemProbe from "../components/MemProbe";
+import MemProbeGate from "../components/MemProbeGate";
 import { Analytics } from "@vercel/analytics/next";
 import { readSiteSettings } from "../lib/site-settings-store";
 import { readSiteContent } from "../lib/site-content-store";
@@ -142,8 +142,8 @@ if (!location.hash) window.scrollTo(0, 0);`}
             never trapped inside a transformed ancestor. Renders null on
             touch / reduced-motion. */}
         <CursorReticle />
-        {/* Temporary OOM-investigation HUD — renders nothing without ?memprobe */}
-        <MemProbe />
+        {/* Lazy diagnostic HUD — its React Three Fiber module is fetched only with ?memprobe. */}
+        <MemProbeGate />
         <Analytics />
         <SpeedInsights />
       </body>
