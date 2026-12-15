@@ -95,6 +95,9 @@ const GravityPit = dynamic(() => import("../components/GravityPit"), {
 const PreLoader = dynamic(() => import("../components/PreLoader"), {
   ssr: false,
 });
+const StaticPreLoader = dynamic(() => import("../components/StaticPreLoader"), {
+  ssr: false,
+});
 
 export default function Home() {
   const [environment, setEnvironment] = useState<MotionEnvironment | null>(null);
@@ -543,7 +546,17 @@ export default function Home() {
           <a href="/">Exit preview ↗</a>
         </div>
       ) : null}
-      <PreLoader onComplete={() => setPreloaderDone(true)} />
+      {environment ? (
+        environment.coarsePointer ||
+        environment.reducedMotion ||
+        !environment.desktopScrub ||
+        !environment.stageViewport ||
+        !environment.webglAvailable ? (
+          <StaticPreLoader onComplete={() => setPreloaderDone(true)} />
+        ) : (
+          <PreLoader onComplete={() => setPreloaderDone(true)} />
+        )
+      ) : null}
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>

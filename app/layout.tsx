@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { preload } from "react-dom";
 import { Inter, Space_Grotesk, JetBrains_Mono, Instrument_Serif, Montserrat } from "next/font/google";
 import SmoothScroll from "../components/SmoothScroll";
 import CursorReticle from "../components/CursorReticle";
@@ -107,23 +106,36 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const [settings, siteContent] = await Promise.all([readSiteSettings(), readSiteContent()]);
-  // Kick off hero-critical asset fetches from the initial HTML instead of
-  // waiting for client JS to evaluate useGLTF.preload — parallel with the
-  // JS download, shortens the preloader's wall time on cold loads.
-  preload("/assets/hardware_laptop.glb", { as: "fetch", crossOrigin: "anonymous" });
-  // crossOrigin must match THREE's loaders (anonymous) or the preloaded
-  // response has a different credentials mode and both textures download twice.
-  preload("/assets/textures/bg.jpg", { as: "image", crossOrigin: "anonymous" });
-  preload("/assets/textures/Mac Keyboard.jpg", {
-    as: "image",
-    crossOrigin: "anonymous",
-  });
-
   return (
     <html
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} ${montserrat.variable}`}
     >
+      <head>
+        {/* The immersive laptop only mounts on a desktop pointer with a wide viewport.
+            Media-gated preloads keep its model and textures off mobile networks. */}
+        <link
+          rel="preload"
+          href="/assets/hardware_laptop.glb"
+          as="fetch"
+          crossOrigin="anonymous"
+          media="(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+        />
+        <link
+          rel="preload"
+          href="/assets/textures/bg.jpg"
+          as="image"
+          crossOrigin="anonymous"
+          media="(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+        />
+        <link
+          rel="preload"
+          href="/assets/textures/Mac Keyboard.jpg"
+          as="image"
+          crossOrigin="anonymous"
+          media="(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+        />
+      </head>
       <body>
         <Script id="scroll-restoration" strategy="beforeInteractive">
           {`history.scrollRestoration = "manual";
