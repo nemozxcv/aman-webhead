@@ -1,0 +1,158 @@
+{
+  "profile": {
+    "fullName": "Aman Kumar",
+    "role": "Senior WordPress & Shopify Developer",
+    "experienceLabel": "6+ years of experience",
+    "location": "New Delhi, India",
+    "bioParagraphs": [
+      "I'm a Senior WordPress & Shopify Developer with 6+ years of professional experience building, customising and optimising websites and e-commerce solutions for businesses.",
+      "My professional work spans custom WordPress themes and plugins, Elementor, WooCommerce, Shopify Liquid storefronts, PHP and REST APIs. Alongside client delivery, I build independent frontend projects with React, Next.js and TypeScript. I also take care of the details behind a successful launch: performance, technical SEO, analytics and website infrastructure.",
+      "B.Tech in Computer Science & Technology from KCC Institute of Technology & Management, Greater Noida (AKTU) · 2019 · New Delhi, India.",
+      "Selected outcomes include reducing a WooCommerce storefront load time from 12 seconds to 2.7 seconds, improving average page-load times by 50%+ across a client portfolio, reducing repeat landing-page build time by 30%, and contributing to a 25% improvement in average organic search visibility."
+    ]
+  },
+  "experience": [
+    {
+      "id": "kaccha-mango",
+      "role": "Senior Full Stack Website Developer",
+      "company": "Kaccha Mango Pvt Ltd.",
+      "period": "May 2025 – Present",
+      "highlights": [
+        "Lead end-to-end website and e-commerce delivery across WordPress, Shopify and custom PHP, from requirements and design handoff through development, deployment and post-launch support.",
+        "Develop custom WordPress plugins and PHP theme customisations to automate client-specific workflows and extend website functionality.",
+        "Translate Figma website and landing-page designs into responsive, production-ready experiences using Elementor and Shopify Liquid.",
+        "Manage DNS, hosting, SSL, Cloudflare security rules and SMTP, alongside website performance, troubleshooting and technical SEO improvements."
+      ]
+    },
+    {
+      "id": "get-digital",
+      "role": "Senior Website Developer",
+      "company": "Get Digital Pvt Ltd.",
+      "period": "February 2020 – April 2025",
+      "highlights": [
+        "Developed and maintained WordPress, Shopify and PHP websites for e-commerce and service-based businesses.",
+        "Built a reusable landing-page component library that reduced campaign build time by 30%.",
+        "Implemented technical SEO improvements, including structured data, canonical URLs and Core Web Vitals fixes.",
+        "Configured GA4 events and Google Tag Manager and managed hosting, DNS, server provisioning and SMTP."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "btech",
+      "qualification": "B.Tech – Computer Science & Technology",
+      "institution": "KCC Institute of Technology & Management, Greater Noida",
+      "affiliation": "Dr. A.P.J. Abdul Kalam Technical University",
+      "period": "August 2015 – May 2019",
+      "result": "72%"
+    },
+    {
+      "id": "intermediate",
+      "qualification": "Intermediate",
+      "institution": "Bihar School Examination Board (BSEB)",
+      "affiliation": "",
+      "period": "",
+      "result": "76%"
+    },
+    {
+      "id": "matriculation",
+      "qualification": "Matriculation",
+      "institution": "Central Board of Secondary Education (CBSE)",
+      "affiliation": "",
+      "period": "",
+      "result": "CGPA: 9.4"
+    }
+  ],
+  "skills": [
+    "WordPress",
+    "Shopify",
+    "WooCommerce",
+    "Elementor Pro",
+    "Shopify Liquid",
+    "PHP",
+    "JavaScript ES6+",
+    "TypeScript",
+    "React.js",
+    "Next.js",
+    "Tailwind CSS",
+    "HTML5",
+    "CSS3",
+    "GSAP",
+    "ScrollTrigger",
+    "Laravel",
+    "MySQL",
+    "REST APIs",
+    "Webhooks",
+    "ACF",
+    "Custom Themes",
+    "Custom Plugins",
+    "Headless WordPress",
+    "Headless Shopify",
+    "Git",
+    "GitHub",
+    "Technical SEO",
+    "Core Web Vitals",
+    "GA4",
+    "Google Tag Manager",
+    "Google Search Console",
+    "Meta Pixel",
+    "Cloudflare",
+    "DNS & Hosting",
+    "SMTP",
+    "Figma to Code"
+  ],
+  "disciplines": [
+    {
+      "id": "capability-wordpress",
+      "status": "CORE SPECIALTY",
+      "title": "WordPress & WooCommerce",
+      "description": "Custom themes and plugins, Elementor, WPBakery, Divi, ACF, custom post types, WooCommerce functionality, REST endpoints and database troubleshooting.",
+      "tags": [
+        "WordPress",
+        "PHP",
+        "WooCommerce",
+        "ACF"
+      ],
+      "steps": [
+        "DISCOVER",
+        "STRUCTURE",
+        "DEVELOP",
+        "INTEGRATE",
+        "OPTIMISE"
+      ]
+    },
+    {
+      "id": "capability-shopify",
+      "status": "CORE SPECIALTY",
+      "title": "Shopify & Headless Commerce",
+      "description": "Shopify Liquid themes, sections and blocks, metafields, metaobjects, product filtering, AJAX cart experiences, variants, discounts, bundles and app/API integrations. Headless approaches are explored with React and Next.js.",
+      "tags": [
+        "Shopify",
+        "Liquid",
+        "React",
+        "Next.js"
+      ],
+      "steps": [
+        "STORE",
+        "THEME",
+        "CUSTOMISE",
+        "CONNECT",
+        "GROW"
+      ]
+    }
+  ],
+  "contact": {
+    "heading": "Get In Touch",
+    "message": "Have a website, e-commerce project or custom integration in mind? Share a little about what you are building and let's talk about how I can help bring it to life.",
+    "email": "amanaaryan47@gmail.com",
+    "phone": "+91 79922 98913",
+    "github": "https://github.com/nemozxcv?tab=repositories",
+    "linkedin": "https://www.linkedin.com/in/aman-kumar-254a22215/",
+    "resumePath": "/assets/Aman_Kumar_Resume.pdf",
+    "emailLabel": "Let's Work Together",
+    "phoneLabel": "Call +91 79922 98913",
+    "githubLabel": "View Projects",
+    "linkedinLabel": "Connect on LinkedIn",
+    "resumeLabel": "View Resume ↗"
+  }
+}

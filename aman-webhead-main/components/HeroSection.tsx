@@ -1,0 +1,603 @@
+"use client";
+
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { LinkedInIcon } from "./ui/icons";
+import { TerminalHighlight } from "./ui/TerminalHighlight";
+import { CircuitUnderline } from "./ui/CircuitUnderline";
+import { HoverScrambleText } from "./ui/HoverScrambleText";
+import { getLenis } from "../lib/lenisInstance";
+import { getScrollTargetY, power4InOut, refreshScrollTargets } from "../lib/scrollTarget";
+import {
+  subscribeMotionEnvironment,
+  type MotionEnvironment,
+} from "../lib/motionEnvironment";
+import { loaderControls } from "../lib/loaderControls";
+import { MOTION_FAILED_EVENT } from "../lib/motionEvents";
+import type { SiteProfile, ContactContent, PageBuilderContent } from "../lib/site-content-types";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const InteractiveModel = dynamic(() => import("./InteractiveModel"), { ssr: false });
+
+/* Each name renders as its own masked line: per-char spans keep the
+   magnetic repulsion alive while the line-level span is what the
+   opposing entrance + scroll-out parallax translate. */
+interface HeroSectionProps {
+  animate?: boolean;
+  environment?: MotionEnvironment;
+  motionEnabled?: boolean;
+  portfolioSectionRef?: React.RefObject<HTMLElement | null>;
+  profile?: SiteProfile;
+  contact?: ContactContent;
+  pageBuilder?: PageBuilderContent["copy"]["hero"];
+}
+
+export default function HeroSection({
+  animate = false,
+  environment: environmentOverride,
+  motionEnabled: motionOverride,
+  portfolioSectionRef,
+  profile,
+  contact,
+  pageBuilder,
+}: HeroSectionProps) {
+  const displayName = pageBuilder?.brandHeading?.trim() || profile?.fullName?.trim() || "Aman Kumar";
+  const nameParts = displayName.split(/\s+/);
+  const firstName = nameParts[0] || "Aman";
+  const lastName = nameParts.slice(1).join(" ") || "Kumar";
+  const firstNameChars = Array.from(firstName);
+  const lastNameChars = Array.from(lastName);
+  const role = profile?.role || "Senior WordPress & Shopify Developer";
+  const experienceLabel = profile?.experienceLabel || "6+ years of experience";
+  const location = profile?.location || "New Delhi, India";
+  const linkedInUrl = contact?.linkedin ?? "https://www.linkedin.com/in/aman-kumar-254a22215/";
+  const resumePath = contact?.resumePath || "/assets/Aman_Kumar_Resume.pdf";
+  const heroCopy = pageBuilder ?? {
+    brandHeading: "AMAN WEBHEAD",
+    taglineLead: "I build",
+    taglineHighlightOne: "high-performing websites",
+    taglineHighlightTwo: "e-commerce experiences",
+    taglineHighlightThree: "custom web solutions",
+    taglineTail: "from design handoff to launch",
+    primaryCta: "Explore selected work",
+    linkedinCta: "Connect on LinkedIn",
+    resumeCta: "View resume",
+  };
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const topGroupRef = useRef<HTMLSpanElement>(null);
+  const bottomGroupRef = useRef<HTMLSpanElement>(null);
+  const topCharRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const botCharRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const subContentRef = useRef<HTMLDivElement>(null);
+  const [detectedEnvironment, setDetectedEnvironment] =
+    useState<MotionEnvironment | null>(null);
+  const [stageFailed, setStageFailed] = useState(false);
+  const loaderSnapshot = useSyncExternalStore(
+    loaderControls.subscribe,
+    loaderControls.getSnapshot,
+    loaderControls.getServerSnapshot,
+  );
+  const environment = environmentOverride ?? detectedEnvironment;
+  const motionEnabled =
+    motionOverride ?? environment?.desktopScrub ?? false;
+  /* Touch devices use the natural-flow, fail-open composition. Keep the
+     GSAP entrance and scroll choreography on fine-pointer desktop only:
+     the mobile preloader deliberately dispatches MOTION_FAILED_EVENT, so
+     a second animation lifecycle on touch can fight that static fallback. */
+  const entranceEnabled = motionEnabled && !(environment?.coarsePointer ?? false);
+  const webglAvailable = environment?.webglAvailable ?? true;
+  const renderLaptop =
+    motionEnabled &&
+    webglAvailable &&
+    (environment?.stageViewport ?? false) &&
+    !environment?.coarsePointer &&
+    !environment?.reducedMotion;
+  const mountVisualStage =
+    environment != null &&
+    /* Two floors, mirroring main: the scrub story runs from 768px
+       (desktopScrub) but the WebGL stage only exists from 900px
+       (stageViewport). 768-899px runs pinned scrub with a text-only
+       hero — mounting a CSS-hidden canvas there would waste a GL
+       context and feed the preloader a gate that never resolves. */
+    environment.desktopScrub &&
+    environment.stageViewport &&
+    webglAvailable &&
+    !environment.coarsePointer &&
+    !environment.reducedMotion &&
+    !stageFailed;
+  /* Poster only on NON-immersive fine-pointer tiers (reduced motion,
+     no WebGL, stage crash, sub-768 windows). Inside the immersive story
+     the hero is either the real laptop (>=900) or text-only (768-899),
+     exactly like main. */
+  const showPoster =
+    environment != null &&
+    !environment.coarsePointer &&
+    (stageFailed ||
+      !webglAvailable ||
+      environment.reducedMotion ||
+      !environment.desktopScrub);
+
+  useEffect(() => {
+    if (environmentOverride) return;
+    return subscribeMotionEnvironment(setDetectedEnvironment);
+  }, [environmentOverride]);
+
+  /* ── Magnetic character repulsion (pointer interaction) ── */
+  useGSAP(() => {
+    if (!motionEnabled) return;
+    const runway = runwayRef.current;
+    if (!runway) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const allChars = [
+        ...topCharRefs.current,
+        ...botCharRefs.current,
+      ].filter(Boolean) as HTMLSpanElement[];
+      if (!allChars.length) return;
+
+      const setters = allChars.map((el) => ({
+        x: gsap.quickSetter(el, "x", "px") as (v: number) => void,
+        y: gsap.quickSetter(el, "y", "px") as (v: number) => void,
+      }));
+
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+      const cur = allChars.map(() => ({ x: 0, y: 0 }));
+      const tgt = allChars.map(() => ({ x: 0, y: 0 }));
+      const radius = 200;
+      const maxPush = 56;
+      let isActive = false;
+
+      /* Cached untransformed char centers (viewport space) — measured
+         once via getBoundingClientRect, then reused on every mousemove.
+         Reading rects per mousemove is expensive (forced layout) and,
+         worse, rects include the chars' own live push transform, which
+         moves the measured center and feeds back into the force calc
+         (wobble). Subtracting the char's current applied offset (cur)
+         yields the rest-position center regardless of when we measure. */
+      const centers = allChars.map(() => ({ x: 0, y: 0 }));
+      let measureRaf = 0;
+
+      function measureCenters() {
+        allChars.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          centers[i].x = r.left + r.width / 2 - cur[i].x;
+          centers[i].y = r.top + r.height / 2 - cur[i].y;
+        });
+      }
+
+      function resetTargets() {
+        tgt.forEach((target) => {
+          target.x = 0;
+          target.y = 0;
+        });
+      }
+
+      function onMouseMove(e: MouseEvent) {
+        if (!isActive) return;
+
+        allChars.forEach((_, i) => {
+          const cx = centers[i].x;
+          const cy = centers[i].y;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < radius && dist > 0) {
+            const force = (1 - dist / radius) * maxPush;
+            tgt[i].x = -(dx / dist) * force;
+            tgt[i].y = -(dy / dist) * force;
+          } else {
+            tgt[i].x = 0;
+            tgt[i].y = 0;
+          }
+        });
+      }
+
+      /* Scroll/resize can move the chars (e.g. once the sticky hero
+         releases post-scroll), so re-measure then — but batched to at
+         most once per frame via rAF, never per raw scroll event. */
+      function onScrollOrResize() {
+        if (!isActive || measureRaf) return;
+        measureRaf = requestAnimationFrame(() => {
+          measureRaf = 0;
+          measureCenters();
+        });
+      }
+
+      const tickFn = () => {
+        allChars.forEach((_, i) => {
+          cur[i].x = lerp(cur[i].x, tgt[i].x, 0.075);
+          cur[i].y = lerp(cur[i].y, tgt[i].y, 0.075);
+          setters[i].x(cur[i].x);
+          setters[i].y(cur[i].y);
+        });
+      };
+
+      function startInteraction() {
+        if (isActive) return;
+        isActive = true;
+        measureCenters();
+        window.addEventListener("mousemove", onMouseMove);
+        window.addEventListener("scroll", onScrollOrResize, { passive: true });
+        window.addEventListener("resize", onScrollOrResize);
+        gsap.ticker.add(tickFn);
+      }
+
+      function stopInteraction() {
+        isActive = false;
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("scroll", onScrollOrResize);
+        window.removeEventListener("resize", onScrollOrResize);
+        if (measureRaf) {
+          cancelAnimationFrame(measureRaf);
+          measureRaf = 0;
+        }
+        gsap.ticker.remove(tickFn);
+        resetTargets();
+        allChars.forEach((_, i) => {
+          cur[i].x = 0;
+          cur[i].y = 0;
+          setters[i].x(0);
+          setters[i].y(0);
+        });
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            startInteraction();
+          } else {
+            stopInteraction();
+          }
+        },
+        { threshold: 0 }
+      );
+
+      observer.observe(runway);
+
+      return () => {
+        observer.disconnect();
+        stopInteraction();
+      };
+    });
+
+    return () => mm.revert();
+  }, {
+    scope: runwayRef,
+    dependencies: [motionEnabled, displayName],
+    revertOnUpdate: true,
+  });
+
+  /* ── Initial hidden state for entrance animation ──
+     The name lines hide by offset inside their overflow-hidden masks
+     (no opacity): Aman waits below its mask, Kumar above its own,
+     so the entrance is a pure opposing mask-reveal. */
+  useGSAP(() => {
+    try {
+      if (!entranceEnabled) {
+        const allChars = [
+          ...topCharRefs.current,
+          ...botCharRefs.current,
+        ].filter(Boolean);
+        gsap.set(allChars, { clearProps: "transform" });
+        gsap.set([".name-part-1", ".name-part-2"], { yPercent: 0 });
+        gsap.set(".hero-name-mask", { overflow: "visible" });
+        gsap.set([".hero-tagline", ".hero-sub", ".hero-buttons"], { opacity: 1, y: 0 });
+        return;
+      }
+
+      gsap.set(".name-part-1", { yPercent: 100 });
+      gsap.set(".name-part-2", { yPercent: -100 });
+      gsap.set(
+        [".hero-tagline", ".hero-sub", ".hero-buttons"],
+        { opacity: 0, y: -80 }
+      );
+    } catch {
+      gsap.set([".name-part-1", ".name-part-2"], { yPercent: 0 });
+      gsap.set(".hero-name-mask", { overflow: "visible" });
+      gsap.set(
+        [".hero-tagline", ".hero-sub", ".hero-buttons"],
+        { opacity: 1, y: 0 }
+      );
+      window.dispatchEvent(new CustomEvent(MOTION_FAILED_EVENT));
+    }
+  }, {
+    scope: runwayRef,
+    dependencies: [entranceEnabled, displayName],
+    revertOnUpdate: true,
+  });
+
+  /* ── Entrance animation (fires after preloader) ── */
+  useGSAP(() => {
+    if (!animate) return;
+
+    if (!entranceEnabled) return;
+    let mm: ReturnType<typeof gsap.matchMedia> | null = null;
+
+    try {
+      mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* Opposing mask-reveal: Aman rises UP into view while Kumar
+           drops DOWN, simultaneously. Once the lines have landed, the
+           masks release (overflow: visible) so the magnetic char
+           repulsion and the scroll-out fly-apart are never clipped. */
+        gsap.to(".name-part-1", {
+          yPercent: 0,
+          ease: "power3.out",
+          duration: 1.35,
+        });
+        gsap.to(".name-part-2", {
+          yPercent: 0,
+          ease: "power3.out",
+          duration: 1.35,
+          onComplete: () => {
+            gsap.set(".hero-name-mask", { overflow: "visible" });
+          },
+        });
+
+        /* Supporting copy follows the name in */
+        gsap.to([".hero-tagline", ".hero-sub", ".hero-buttons"], {
+          y: 0,
+          opacity: 1,
+          ease: "power3.out",
+          duration: 1.1,
+          stagger: 0.08,
+          delay: 0.25,
+        });
+      });
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        /* Instant reveal — no transforms */
+        gsap.set([".name-part-1", ".name-part-2"], { yPercent: 0 });
+        gsap.set(".hero-name-mask", { overflow: "visible" });
+        gsap.set(
+          [".hero-tagline", ".hero-sub", ".hero-buttons"],
+          { opacity: 1, y: 0 }
+        );
+      });
+    } catch {
+      mm?.revert();
+      gsap.set([".name-part-1", ".name-part-2"], { yPercent: 0 });
+      gsap.set(".hero-name-mask", { overflow: "visible" });
+      gsap.set(
+        [".hero-tagline", ".hero-sub", ".hero-buttons"],
+        { opacity: 1, y: 0 }
+      );
+      window.dispatchEvent(new CustomEvent(MOTION_FAILED_EVENT));
+    }
+
+    return () => mm?.revert();
+  }, {
+    scope: runwayRef,
+    dependencies: [animate, entranceEnabled, displayName],
+    revertOnUpdate: true,
+  });
+
+  /* ── Scroll-out parallax (name flies apart, sub-content fades) ── */
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+
+    if (!motionEnabled) return;
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: runwayRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 2,
+        },
+      });
+
+      // The 3D model handles its own exit via the explode shader —
+      // we only animate the text columns here.
+      tl.to(topGroupRef.current, { y: "-120vh", ease: "power2.in" }, 0)
+        .to(bottomGroupRef.current, { y: "120vh", ease: "power2.in" }, 0)
+        .to(subContentRef.current, { opacity: 0, y: 28, ease: "none", duration: 0.20 }, 0);
+    });
+
+    return () => mm.revert();
+  }, {
+    scope: runwayRef,
+    dependencies: [motionEnabled, displayName],
+    revertOnUpdate: true,
+  });
+
+  /*
+   * Resolve the complete static composition for touch devices in the same
+   * frame, preventing stale transforms from surviving an orientation change.
+   */
+  useLayoutEffect(() => {
+    if (entranceEnabled) return;
+
+    const chars = [
+      ...topCharRefs.current,
+      ...botCharRefs.current,
+    ].filter(Boolean);
+    const groups = [topGroupRef.current, bottomGroupRef.current].filter(Boolean);
+
+    gsap.killTweensOf([...chars, ...groups, subContentRef.current]);
+    gsap.set(chars, { clearProps: "transform" });
+    gsap.set(groups, { x: 0, y: 0, yPercent: 0 });
+    gsap.set(".hero-name-mask", { overflow: "visible" });
+    gsap.set(subContentRef.current, { opacity: 1, y: 0 });
+  }, [entranceEnabled, displayName]);
+
+  /* Touch devices intentionally do not create ScrollTriggers in the hero.
+     Their page uses native document flow and the static hero fallback. */
+
+  return (
+    <div ref={runwayRef} className={`hero-runway${motionEnabled ? "" : " hero-runway--static"}`} id="hero" data-builder-node="hero.section">
+      {/*
+        The full-screen Canvas sits here as an absolute background layer.
+        It covers the entire hero sticky area so shards can fly across
+        the whole viewport without being clipped by any CSS column.
+      */}
+      {mountVisualStage && (
+        <div
+          className="hero-3d-layer"
+          data-builder-node="hero.column.visual"
+          aria-hidden="true"
+          style={{
+            display: "block",
+            zIndex: loaderSnapshot.active ? 9998 : undefined,
+            opacity: loaderSnapshot.active ? 1 : undefined,
+          }}
+        >
+          <InteractiveModel
+            portfolioSectionRef={portfolioSectionRef}
+            renderLaptop={renderLaptop}
+            onFail={() => setStageFailed(true)}
+          />
+        </div>
+      )}
+
+      <div className="hero-sticky" style={{ pointerEvents: "none" }}>
+        <div className="container">
+          {/* Constrains the text to the 55fr left column */}
+          <div className="hero-inner-grid">
+            <div className="hero-text-col" data-builder-node="hero.column.content" style={{ pointerEvents: "auto" }}>
+              {/* Stacked, masked name: each line lives in an
+                  overflow-hidden wrapper so the opposing entrance
+                  (Aman up / Kumar down) reveals through a clean
+                  mask. The masks release after the intro lands. */}
+              <h1
+                className="hero-name-split"
+                data-builder-node="hero.element.heading"
+                aria-label={displayName}
+                style={{ flexDirection: "column" }}
+              >
+                <div className="hero-name-mask" style={{ overflow: "hidden" }}>
+                  <span
+                    ref={topGroupRef}
+                    className="hero-char-group name-part-1"
+                    aria-hidden="true"
+                    style={{ display: "flex" }}
+                  >
+                    {firstNameChars.map((ch, i) => (
+                      <span
+                        key={`t${i}`}
+                        ref={(el) => { topCharRefs.current[i] = el; }}
+                        className="hero-char"
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+                <div className="hero-name-mask" style={{ overflow: "hidden" }}>
+                  <span
+                    ref={bottomGroupRef}
+                    className="hero-char-group name-part-2"
+                    aria-hidden="true"
+                    style={{ display: "flex" }}
+                  >
+                    {lastNameChars.map((ch, i) => (
+                      <span
+                        key={`b${i}`}
+                        ref={(el) => { botCharRefs.current[i] = el; }}
+                        className="hero-char"
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </h1>
+
+              <div ref={subContentRef} className="hero-sub-content">
+                <h2 className="hero-tagline" data-builder-node="hero.element.tagline">
+                  {heroCopy.taglineLead}{" "}
+                  <TerminalHighlight delay={1.1} color="#C9A852" animate={animate}>{heroCopy.taglineHighlightOne}</TerminalHighlight>,{" "}
+                  <TerminalHighlight delay={1.35} color="#C9A852" animate={animate}>{heroCopy.taglineHighlightTwo}</TerminalHighlight> and{" "}
+                  <TerminalHighlight delay={1.6} color="#8FA8C4" animate={animate}>{heroCopy.taglineHighlightThree}</TerminalHighlight>{" "}
+                  <em>{heroCopy.taglineTail}</em>.
+                </h2>
+
+                <p className="hero-sub" data-builder-node="hero.element.description">
+                  {role} with <CircuitUnderline delay={1.85} color="#C9A852" animate={animate}>{experienceLabel}</CircuitUnderline>, based in {location}.
+                </p>
+
+                <div className="hero-buttons" data-builder-node="hero.element.actions">
+                  <a
+                    href="#projects"
+                    className="btn btn-primary"
+                    id="hero-projects-btn"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      refreshScrollTargets(["projects"]);
+                      const y = getScrollTargetY("projects", "landing");
+                      if (y == null) return;
+                      const lenis = getLenis();
+                      if (lenis) {
+                        lenis.resize();
+                        lenis.scrollTo(y, {
+                          duration: 1.3,
+                          easing: power4InOut,
+                          force: true,
+                          lock: false,
+                        });
+                      }
+                      else window.scrollTo({ top: y, behavior: "smooth" });
+                    }}
+                  >
+                    <HoverScrambleText text={heroCopy.primaryCta} />
+                  </a>
+                  {linkedInUrl ? (
+                    <a
+                      href={linkedInUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline"
+                      id="hero-linkedin-btn"
+                    >
+                      <LinkedInIcon size={16} />
+                      <HoverScrambleText text={heroCopy.linkedinCta} />
+                    </a>
+                  ) : null}
+                  <a
+                    href={resumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline"
+                    id="hero-resume-btn"
+                  >
+                    <HoverScrambleText text={heroCopy.resumeCta} />
+                    <span className="btn-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+            {showPoster && (
+              <div className="hero-laptop-poster" data-builder-node="hero.column.visual" aria-hidden="true">
+                <div className="hero-laptop-poster__lid">
+                  <div className="hero-laptop-poster__screen">
+                    <Image
+                      src="/assets/amanwebhead-hero-poster.svg"
+                      alt=""
+                      fill
+                      sizes="(min-width: 900px) 42vw, 82vw"
+                    />
+                  </div>
+                </div>
+                <div className="hero-laptop-poster__base" />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
