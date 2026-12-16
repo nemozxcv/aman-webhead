@@ -17,6 +17,17 @@ export default function SmoothScroll({
 }) {
   useEffect(() => {
     /*
+     * Coarse-pointer devices should keep native scrolling. The homepage's
+     * mobile layout uses normal document flow, and a second RAF-driven
+     * scroll engine adds work without improving touch scrolling. Desktop
+     * fine-pointer scrolling keeps the existing Lenis + GSAP integration.
+     */
+    if (!window.matchMedia("(pointer: fine)").matches) {
+      setLenis(null);
+      return;
+    }
+
+    /*
      * Drive Lenis from the GSAP ticker so ScrollTrigger's scrub values
      * remain frame-perfect with the eased scroll position.
      */

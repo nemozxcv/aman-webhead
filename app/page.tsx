@@ -202,6 +202,22 @@ export default function Home() {
     }
   }, []);
 
+  /*
+   * Real touch devices use the natural-flow version of the homepage.
+   * The mobile ScrollTrigger/300svh hero choreography is optional polish;
+   * it must never be allowed to take down the page after the preloader
+   * hands off. On coarse pointers, use the existing global fail-open path
+   * so every section reveals its static content and all ScrollTriggers are
+   * killed before motion-ready CSS can activate the pinned mobile runway.
+   * Desktop behavior remains unchanged.
+   */
+  const handlePreloaderComplete = useCallback(() => {
+    if (environment?.coarsePointer) {
+      window.dispatchEvent(new Event(MOTION_FAILED_EVENT));
+    }
+    setPreloaderDone(true);
+  }, [environment?.coarsePointer]);
+
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.motionReady = "false";
@@ -550,9 +566,9 @@ export default function Home() {
         !environment.desktopScrub ||
         !environment.stageViewport ||
         !environment.webglAvailable ? (
-          <StaticPreLoader onComplete={() => setPreloaderDone(true)} />
+          <StaticPreLoader onComplete={handlePreloaderComplete} />
         ) : (
-          <PreLoader onComplete={() => setPreloaderDone(true)} />
+          <PreLoader onComplete={handlePreloaderComplete} />
         )
       ) : null}
       <a className="skip-link" href="#main-content">
