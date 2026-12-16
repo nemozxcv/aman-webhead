@@ -539,9 +539,29 @@ export default function Home() {
   const pageBuilderCss = buildPageBuilderCss(siteContent.pageBuilder);
   const builderCopy = siteContent.pageBuilder.copy;
 
+  // Keep dynamically generated page-builder CSS outside React's managed tree.
+  // This prevents React from reconciling a style node that other code or
+  // browser tooling may have moved or replaced.
+  useEffect(() => {
+    const styleId = "amanwebhead-page-builder-styles";
+    const existingStyle = document.getElementById(styleId);
+    existingStyle?.remove();
+
+    if (!pageBuilderCss) return;
+
+    const style = document.createElement("style");
+    style.id = styleId;
+    style.setAttribute("data-amanwebhead-page-builder", "true");
+    style.textContent = pageBuilderCss;
+    document.head.appendChild(style);
+
+    return () => {
+      style.remove();
+    };
+  }, [pageBuilderCss]);
+
   return (
     <>
-      {pageBuilderCss ? <style id="amanwebhead-page-builder-styles" dangerouslySetInnerHTML={{ __html: pageBuilderCss }} /> : null}
       <EditorPreviewBridge />
       {/* Server-rendered preloader mask — present in the raw HTML from the
           first byte so it covers the hero BEFORE any JS runs (PreLoader is
