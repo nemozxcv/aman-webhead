@@ -1,0 +1,30 @@
+import { PROJECTS } from "./data";
+import type { ProjectContent } from "./project-types";
+
+export const DEFAULT_PROJECTS: ProjectContent[] = PROJECTS.map((project, index) => ({
+  id: project.id,
+  title: project.title,
+  subtitle: project.subtitle,
+  description: project.description,
+  proofPoints: [...project.proofPoints],
+  tech: project.tech,
+  tags: [...project.tags],
+  github: project.github,
+  links: project.links.map((link) => ({ ...link })),
+  images: [...project.images],
+  imageAlts: [...project.imageAlts],
+  metric: project.metric,
+  pipeline: [...project.pipeline],
+  clientName: "",
+  projectYear: "",
+  duration: "",
+  myRole: "",
+  industry: "",
+  scope: "",
+  challenge: "",
+  approach: "",
+  outcome: "",
+  layoutPreset: "standard",
+  featured: index < 3,
+  published: true,
+}));
