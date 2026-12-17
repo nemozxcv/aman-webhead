@@ -1,0 +1,505 @@
+[
+  {
+    "id": "blisseallure",
+    "title": "BlisseAllure",
+    "subtitle": "Premium jewellery e-commerce",
+    "description": "A premium jewellery e-commerce storefront developed on Shopify with a custom Liquid theme. The implementation was built without relying on a third-party page builder, keeping the storefront experience native to Shopify.",
+    "proofPoints": [
+      "Custom Shopify Liquid theme development",
+      "Built without a third-party page builder",
+      "E-commerce storefront implementation"
+    ],
+    "tech": "Shopify, Shopify Liquid, Custom Theme Development, E-commerce",
+    "tags": [
+      "Shopify",
+      "Liquid",
+      "E-commerce"
+    ],
+    "github": "https://blisseallure.in/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://blisseallure.in/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/uploads/projects/14d28ded-Cinematic-BlisseAllure-Jewellery-Showcase.png",
+      "/uploads/projects/4eb79ef9-Blisse-Allure-Luxury-Jewelry-Mockup.png",
+      "/uploads/projects/5db37ad8-Blisse-Allure-Silver-Jewellery-Showcase.png",
+      "/uploads/projects/6ee69b8b-Blisse-Allure-Mobile-Storefront-Mockup.png",
+      "/uploads/projects/d3f49892-Luxury-Pink-Heart-Necklace-Showcase.png"
+    ],
+    "imageAlts": [
+      "BlisseAllure Shopify storefront homepage with jewellery campaign banner.",
+      "BlisseAllure luxury jewellery storefront shown across desktop and mobile layouts.",
+      "BlisseAllure silver jewellery collection and storefront presentation.",
+      "BlisseAllure mobile e-commerce storefront and product collection.",
+      "BlisseAllure pink heart necklace product detail page on mobile."
+    ],
+    "media": [
+      {
+        "id": "blisseallure-01",
+        "type": "image",
+        "src": "/uploads/projects/14d28ded-Cinematic-BlisseAllure-Jewellery-Showcase.png",
+        "alt": "BlisseAllure Shopify storefront homepage with jewellery campaign banner."
+      },
+      {
+        "id": "blisseallure-02",
+        "type": "image",
+        "src": "/uploads/projects/4eb79ef9-Blisse-Allure-Luxury-Jewelry-Mockup.png",
+        "alt": "BlisseAllure luxury jewellery storefront shown across desktop and mobile layouts."
+      },
+      {
+        "id": "blisseallure-03",
+        "type": "image",
+        "src": "/uploads/projects/5db37ad8-Blisse-Allure-Silver-Jewellery-Showcase.png",
+        "alt": "BlisseAllure silver jewellery collection and storefront presentation."
+      },
+      {
+        "id": "blisseallure-04",
+        "type": "image",
+        "src": "/uploads/projects/6ee69b8b-Blisse-Allure-Mobile-Storefront-Mockup.png",
+        "alt": "BlisseAllure mobile e-commerce storefront and product collection."
+      },
+      {
+        "id": "blisseallure-05",
+        "type": "image",
+        "src": "/uploads/projects/d3f49892-Luxury-Pink-Heart-Necklace-Showcase.png",
+        "alt": "BlisseAllure pink heart necklace product detail page on mobile."
+      }
+    ],
+    "metric": "Custom Shopify Liquid theme · no third-party page builder",
+    "pipeline": [
+      "BRAND",
+      "THEME",
+      "STOREFRONT",
+      "COMMERCE"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": true,
+    "published": true
+  },
+  {
+    "id": "fort-rampura",
+    "title": "Fort Rampura",
+    "subtitle": "Heritage hospitality experience",
+    "description": "A heritage tourism website built with WordPress and Elementor, enriched with scroll-triggered GSAP animations, interactive flipbooks and positional audio effects to support a more immersive digital presentation.",
+    "proofPoints": [
+      "WordPress and Elementor implementation",
+      "Scroll-triggered GSAP animations",
+      "Interactive flipbooks and positional audio effects"
+    ],
+    "tech": "WordPress, Elementor, GSAP, ScrollTrigger, Interactive Media",
+    "tags": [
+      "WordPress",
+      "Elementor",
+      "GSAP"
+    ],
+    "github": "https://fortrampura.com/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://fortrampura.com/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/uploads/projects/115abe23-Fort-Rampura-Heritage-Retreat-Homepage.png",
+      "/uploads/projects/88f32ec3-Sage-Green-Amenities-Experiences.png",
+      "/uploads/projects/8af0ba88-Heritage-Fort-Room-Amenities-Guide.png",
+      "/uploads/projects/eaddfd06-Heritage-Chambers_-Hathi-Ghar-Ghudsaal.png"
+    ],
+    "imageAlts": [
+      "Fort Rampura heritage retreat homepage with the fort and inquiry form.",
+      "Fort Rampura amenities and experiences page with a sage-green layout.",
+      "Fort Rampura room amenities guide and hotel facilities page.",
+      "Fort Rampura heritage chambers and room presentation."
+    ],
+    "media": [
+      {
+        "id": "fort-rampura-01",
+        "type": "image",
+        "src": "/uploads/projects/115abe23-Fort-Rampura-Heritage-Retreat-Homepage.png",
+        "alt": "Fort Rampura heritage retreat homepage with the fort and inquiry form."
+      },
+      {
+        "id": "fort-rampura-02",
+        "type": "image",
+        "src": "/uploads/projects/88f32ec3-Sage-Green-Amenities-Experiences.png",
+        "alt": "Fort Rampura amenities and experiences page with a sage-green layout."
+      },
+      {
+        "id": "fort-rampura-03",
+        "type": "image",
+        "src": "/uploads/projects/8af0ba88-Heritage-Fort-Room-Amenities-Guide.png",
+        "alt": "Fort Rampura room amenities guide and hotel facilities page."
+      },
+      {
+        "id": "fort-rampura-04",
+        "type": "image",
+        "src": "/uploads/projects/eaddfd06-Heritage-Chambers_-Hathi-Ghar-Ghudsaal.png",
+        "alt": "Fort Rampura heritage chambers and room presentation."
+      }
+    ],
+    "metric": "Immersive WordPress experience · GSAP motion and interactive media",
+    "pipeline": [
+      "STORY",
+      "LAYOUT",
+      "MOTION",
+      "EXPERIENCE"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": true,
+    "published": true
+  },
+  {
+    "id": "four-sigmatic",
+    "title": "Four Sigmatic US",
+    "subtitle": "Figma-to-Shopify storefront",
+    "description": "A Shopify storefront implementation for the US market, translating supplied Figma designs into a live e-commerce experience for the Four Sigmatic brand.",
+    "proofPoints": [
+      "Figma design-to-code implementation",
+      "Shopify storefront development",
+      "US market brand experience"
+    ],
+    "tech": "Shopify, Figma, Frontend Development, E-commerce",
+    "tags": [
+      "Shopify",
+      "Figma to Code",
+      "E-commerce"
+    ],
+    "github": "https://us.foursigmatic.com/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://us.foursigmatic.com/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/uploads/projects/35f5a4aa-Four-Sigmatic-Pick-4-Bags-Offer.png"
+    ],
+    "imageAlts": [
+      "Four Sigmatic Pick Four Bags subscription offer and product selection page."
+    ],
+    "media": [
+      {
+        "id": "four-sigmatic-01",
+        "type": "image",
+        "src": "/uploads/projects/35f5a4aa-Four-Sigmatic-Pick-4-Bags-Offer.png",
+        "alt": "Four Sigmatic Pick Four Bags subscription offer and product selection page."
+      }
+    ],
+    "metric": "Figma-to-code implementation · Shopify storefront",
+    "pipeline": [
+      "FIGMA",
+      "COMPONENTS",
+      "SHOPIFY",
+      "STOREFRONT"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": true,
+    "published": true
+  },
+  {
+    "id": "ricky-tasha",
+    "title": "Ricky Tasha",
+    "subtitle": "Premium fashion e-commerce",
+    "description": "A premium fashion Shopify storefront featuring product filtering, responsive layouts and checkout customisation, with the experience tailored to the brand's apparel catalogue.",
+    "proofPoints": [
+      "Product filtering implementation",
+      "Responsive storefront layouts",
+      "Checkout customisation"
+    ],
+    "tech": "Shopify, Shopify Liquid, Product Filtering, Checkout Customisation",
+    "tags": [
+      "Shopify",
+      "Liquid",
+      "Fashion"
+    ],
+    "github": "https://rickytasha.in/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://rickytasha.in/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/uploads/projects/f3cd903f-Festive-December-E-Commerce-Homepage.png"
+    ],
+    "imageAlts": [
+      "House of Ricky Tasha festive December fashion e-commerce homepage."
+    ],
+    "media": [
+      {
+        "id": "ricky-tasha-01",
+        "type": "image",
+        "src": "/uploads/projects/f3cd903f-Festive-December-E-Commerce-Homepage.png",
+        "alt": "House of Ricky Tasha festive December fashion e-commerce homepage."
+      }
+    ],
+    "metric": "Product discovery · responsive layouts · checkout customisation",
+    "pipeline": [
+      "CATALOGUE",
+      "FILTERS",
+      "LAYOUT",
+      "CHECKOUT"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "luxelume-india",
+    "title": "LuxeLume India",
+    "subtitle": "Solar and renewable-energy website",
+    "description": "A WordPress website for a solar and renewable-energy business, combining service pages with a product catalogue and GSAP-enhanced motion.",
+    "proofPoints": [
+      "WordPress website development",
+      "Service-page and product-catalogue structure",
+      "GSAP animation integration"
+    ],
+    "tech": "WordPress, GSAP, Frontend Development, Product Catalogue",
+    "tags": [
+      "WordPress",
+      "GSAP",
+      "Renewable Energy"
+    ],
+    "github": "https://luxelumeindia.com/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://luxelumeindia.com/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/uploads/projects/d71984c5-Luxelume-Solar-Innovation-Hero.png"
+    ],
+    "imageAlts": [
+      "LuxeLume solar innovation website homepage with solar lighting products."
+    ],
+    "media": [
+      {
+        "id": "luxelume-india-01",
+        "type": "image",
+        "src": "/uploads/projects/d71984c5-Luxelume-Solar-Innovation-Hero.png",
+        "alt": "LuxeLume solar innovation website homepage with solar lighting products."
+      }
+    ],
+    "metric": "Service-led website · product catalogue · GSAP motion",
+    "pipeline": [
+      "SERVICES",
+      "CATALOGUE",
+      "MOTION",
+      "PUBLISH"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "pams-bakery",
+    "title": "Pams Bakery",
+    "subtitle": "Bakery e-commerce storefront",
+    "description": "A Shopify storefront project for Pams Bakery. The work is included among the Shopify storefronts listed in my professional portfolio.",
+    "proofPoints": [
+      "Shopify storefront development",
+      "Bakery and food-commerce category"
+    ],
+    "tech": "Shopify, E-commerce",
+    "tags": [
+      "Shopify",
+      "E-commerce",
+      "Food & Beverage"
+    ],
+    "github": "https://cakesbypams.com/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://cakesbypams.com/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/assets/project-covers/pams-bakery.svg"
+    ],
+    "imageAlts": [
+      "Editorial project cover artwork for the Pams Bakery storefront"
+    ],
+    "metric": "Shopify storefront · bakery and food commerce",
+    "pipeline": [
+      "PRODUCTS",
+      "STOREFRONT",
+      "ORDERS",
+      "SERVICE"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "ijs-coding",
+    "title": "IJS Coding",
+    "subtitle": "WordPress website",
+    "description": "A WordPress website project included in my professional work across corporate, agency and education-focused websites.",
+    "proofPoints": [
+      "WordPress website development",
+      "Responsive website implementation"
+    ],
+    "tech": "WordPress, PHP, HTML, CSS, JavaScript",
+    "tags": [
+      "WordPress",
+      "PHP",
+      "Frontend"
+    ],
+    "github": "https://ijscoding.com/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://ijscoding.com/",
+        "demo": true
+      }
+    ],
+    "images": [
+      "/uploads/projects/f9b3b138-IJS2-1920x855.png"
+    ],
+    "imageAlts": [
+      "IJS Coding website design presentation with multiple page layouts."
+    ],
+    "media": [
+      {
+        "id": "ijs-coding-01",
+        "type": "image",
+        "src": "/uploads/projects/f9b3b138-IJS2-1920x855.png",
+        "alt": "IJS Coding website design presentation with multiple page layouts."
+      }
+    ],
+    "metric": "WordPress website · corporate and education category",
+    "pipeline": [
+      "CONTENT",
+      "STRUCTURE",
+      "BUILD",
+      "RESPONSIVE"
+    ],
+    "clientName": "",
+    "projectYear": "",
+    "duration": "",
+    "myRole": "",
+    "industry": "",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "standard",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "wordpress-website",
+    "title": "Orange Events",
+    "subtitle": "WordPress / Website",
+    "description": "A vibrant, immersive website experience for Orange Events & Conferences, designed to bring its creative event portfolio to life.",
+    "proofPoints": [],
+    "tech": "WordPress, PHP",
+    "tags": [
+      "WordPress",
+      "PHP",
+      "GSAP",
+      "Responsive Design"
+    ],
+    "github": "https://orangeevents.in/",
+    "links": [
+      {
+        "label": "Visit Website",
+        "href": "https://orangeevents.in/"
+      }
+    ],
+    "images": [],
+    "imageAlts": [],
+    "media": [
+      {
+        "id": "097e9021-Orange-Events_-Experience-That-Inspires.png",
+        "type": "image",
+        "src": "/uploads/projects/097e9021-Orange-Events_-Experience-That-Inspires.png",
+        "alt": "Orange Events Experience That Inspires"
+      }
+    ],
+    "metric": "Responsive website experience",
+    "pipeline": [
+      "DISCOVER",
+      "STRUCTURE",
+      "DEVELOP",
+      "INTEGRATE",
+      "OPTIMISE"
+    ],
+    "clientName": "Orange Events",
+    "projectYear": "2026",
+    "duration": "3 weeks",
+    "myRole": "Website Developer",
+    "industry": "Events & Hospitality",
+    "scope": "",
+    "challenge": "",
+    "approach": "",
+    "outcome": "",
+    "layoutPreset": "visual-first",
+    "featured": false,
+    "published": true
+  }
+]

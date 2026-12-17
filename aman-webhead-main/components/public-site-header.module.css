@@ -1,0 +1,60 @@
+.header {
+  position: relative;
+  z-index: 50;
+  width: min(1440px, calc(100% - 80px));
+  min-height: 84px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 2.4vw, 36px);
+  border-bottom: 1px solid rgba(239, 231, 213, .13);
+}
+.wordmark { display: inline-flex; flex: 0 0 auto; align-items: center; line-height: 0; }
+.wordmark img { display: block; width: 165px; height: auto; max-width: min(210px, 32vw); aspect-ratio: 888 / 276; object-fit: contain; }
+.navigation { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2.1vw, 30px); }
+.navigation a, .resumeLink, .backLink {
+  color: #aaa294;
+  text-decoration: none;
+  font: 550 12px/1.4 var(--font-jakarta), Inter, sans-serif;
+  transition: color 180ms ease;
+}
+.navigation a:hover, .navigation .activeLink, .resumeLink:hover, .backLink:hover { color: #c9a852; }
+.navigation .activeLink { position: relative; }
+.navigation .activeLink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 1px; background: #c9a852; }
+.resumeLink { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid rgba(239, 231, 213, .16); }
+.resumeLink span, .mobileResume span { color: #c9a852; }
+.mobileResume, .menuButton { display: none; }
+.backLink { margin-left: auto; white-space: nowrap; }
+@media (max-width: 900px) {
+  .header { width: calc(100% - 48px); min-height: 76px; gap: 14px; }
+  .menuButton {
+    display: inline-flex; align-items: center; gap: 12px; margin-left: auto; padding: 12px 0;
+    border: 0; background: transparent; color: #c9a852; cursor: pointer;
+    font: 600 10px/1 var(--font-jetbrains), monospace; letter-spacing: .12em;
+  }
+  .menuIcon, .menuIconOpen { display: grid; gap: 5px; width: 19px; }
+  .menuIcon b, .menuIconOpen b { display: block; width: 19px; height: 1px; background: currentColor; transition: transform 180ms ease; }
+  .menuIconOpen b:first-child { transform: translateY(3px) rotate(45deg); }
+  .menuIconOpen b:last-child { transform: translateY(-3px) rotate(-45deg); }
+  .navigation {
+    position: absolute; top: calc(100% + 1px); left: -24px; right: -24px;
+    display: none; align-items: stretch; gap: 0; padding: 10px 24px 20px;
+    border-bottom: 1px solid rgba(201,168,82,.2); background: rgba(13,11,9,.98);
+    box-shadow: 0 24px 36px rgba(0,0,0,.28);
+  }
+  .navigationOpen { display: flex; flex-direction: column; }
+  .navigation a { padding: 14px 0; border-bottom: 1px solid rgba(239,231,213,.08); font-size: 14px; }
+  .navigation .activeLink::after { display: none; }
+  .mobileResume { display: block; }
+  .resumeLink { display: none; }
+}
+@media (max-width: 600px) {
+  .header { width: calc(100% - 36px); min-height: 70px; }
+  .wordmark img { width: min(148px, 48vw); max-width: 48vw; }
+  .navigation { left: -18px; right: -18px; padding-inline: 18px; }
+  .backLink { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation a, .resumeLink, .backLink, .menuIcon b, .menuIconOpen b { transition: none; }
+}

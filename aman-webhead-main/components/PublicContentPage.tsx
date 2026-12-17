@@ -1,23 +1,11 @@
 import type { ReactNode } from "react";
 import styles from "./public-content-pages.module.css";
-import BrandLogo from "./BrandLogo";
+import PublicSiteHeader from "./PublicSiteHeader";
 import type { SiteProfile } from "../lib/site-content-types";
+import VisualStudioPublicRenderer, { VisualStudioGlobalSlot } from "./VisualStudioPublicRenderer";
 
-export type PublicContentPageKey = "about" | "experience" | "services";
+export type PublicContentPageKey = "about" | "experience" | "services" | "contact";
 
-const NAVIGATION: { href: string; label: string; key?: PublicContentPageKey }[] = [
-  { href: "/#projects", label: "Work" },
-  { href: "/about", label: "About", key: "about" },
-  { href: "/experience", label: "Experience", key: "experience" },
-  { href: "/services", label: "Services", key: "services" },
-  { href: "/#contact", label: "Contact" },
-];
-
-function navigationHref(href: string, preview: boolean) {
-  if (!preview) return href;
-  if (href.startsWith("/#")) return `/?preview=1${href.slice(1)}`;
-  return `${href}?preview=1`;
-}
 
 export default function PublicContentPage({
   activePage,
@@ -33,7 +21,7 @@ export default function PublicContentPage({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} id="top">
       {preview ? (
         <div className={styles.previewBanner} role="status">
           <span>ADMIN PREVIEW · UNPUBLISHED SITE CONTENT</span>
@@ -41,43 +29,20 @@ export default function PublicContentPage({
         </div>
       ) : null}
 
-      <header className={styles.header}>
-        <a href="/" className={styles.wordmark} aria-label="AmanWebHead home">
-          <BrandLogo alt="" priority />
-        </a>
-        <nav className={styles.navigation} aria-label="Main navigation">
-          {NAVIGATION.map((item) => (
-            <a
-              key={item.href}
-              href={navigationHref(item.href, preview)}
-              className={item.key === activePage ? styles.activeLink : undefined}
-              aria-current={item.key === activePage ? "page" : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <a className={styles.resumeLink} href={resumePath} target="_blank" rel="noopener noreferrer">
-          Resume <span aria-hidden="true">↗</span>
-        </a>
-      </header>
+      <VisualStudioGlobalSlot slot="global-header" previewRequested={preview} />
+      <PublicSiteHeader activePage={activePage} preview={preview} resumePath={resumePath} />
 
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>{children}<VisualStudioPublicRenderer slug={activePage} previewRequested={preview} /></main>
 
       <footer className={styles.footer}>
-        <div>
-          <span className={styles.footerMark}><BrandLogo alt="" /></span>
-          <p>{profile.fullName} · AmanWebHead</p>
-        </div>
+        <p>© {new Date().getFullYear()} {profile.fullName} · AmanWebHead</p>
         <nav aria-label="Footer navigation">
-          {NAVIGATION.map((item) => (
-            <a key={item.href} href={navigationHref(item.href, preview)}>
-              {item.label}
-            </a>
-          ))}
+          <a href="/#projects">Work</a><a href="/about">About</a><a href="/experience">Experience</a><a href="/services">Services</a><a href="/contact">Contact</a>
         </nav>
         <span className={styles.footerLocation}>{profile.location}</span>
+        <a href="#top">Back to top ↑</a>
       </footer>
+      <VisualStudioGlobalSlot slot="global-footer" previewRequested={preview} />
     </div>
   );
 }

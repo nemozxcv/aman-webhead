@@ -11,7 +11,8 @@ type PageProps = {
 };
 function wantsPreview(query: Record<string, string | string[] | undefined>) {
   const value = query.preview;
-  return value === "1" || (Array.isArray(value) && value.includes("1"));
+  const builderPreview = query["vs-preview"];
+  return value === "1" || (Array.isArray(value) && value.includes("1")) || builderPreview === "1" || (Array.isArray(builderPreview) && builderPreview.includes("1"));
 }
 function serviceTitle(service: { title: string; metaTitle: string }, siteName: string) {
   return service.metaTitle.trim() || `${service.title} | ${siteName}`;
@@ -86,6 +87,6 @@ export default async function ServiceDetailPage({ params, searchParams }: PagePr
 
     {related.length ? <section className={styles.section}><div className={styles.sectionIndex}>08 / RELATED SERVICES</div><div className={styles.sectionBody}><h2>Explore more capabilities.</h2><div className={styles.cardGrid}>{related.map((item) => <a className={styles.card} href={serviceHref(`/services/${item.slug}`)} key={item.id}><span className={styles.cardKicker}>{item.eyebrow}</span><h3>{item.title} ↗</h3><p>{item.summary}</p></a>)}</div></div></section> : null}
 
-    <section className={styles.cta}><h2>Have a project in mind?</h2><a href={preview ? "/?preview=1#contact" : "/#contact"}>Discuss your project <span aria-hidden="true">↗</span></a></section>
+    <section className={styles.cta}><h2>Have a project in mind?</h2><a href={preview ? "/contact?preview=1" : "/contact"}>Discuss your project <span aria-hidden="true">↗</span></a></section>
   </PublicContentPage>;
 }

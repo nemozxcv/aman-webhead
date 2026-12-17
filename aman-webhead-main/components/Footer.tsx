@@ -87,8 +87,15 @@ export default function Footer({ profile, stackLine = "WordPress · Shopify · R
         </span>
       </div>
 
+      <nav className="footer-navigation" aria-label="Footer navigation">
+        <a href="/#projects">Work</a>
+        <a href="/about">About</a>
+        <a href="/experience">Experience</a>
+        <a href="/services">Services</a>
+        <a href="/contact">Contact</a>
+      </nav>
       <div className="footer-sub">
-        <span>© 2026 {profile.fullName} · AmanWebHead</span>
+        <span>© {new Date().getFullYear()} {profile.fullName} · AmanWebHead</span>
         <LocalClock />
       </div>
     </footer>

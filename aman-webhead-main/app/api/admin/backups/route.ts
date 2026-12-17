@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     ? (body as { label: string }).label
     : "Manual backup";
   try {
-    const backup = await createContentBackup(label);
+    const backup = await createContentBackup(label, { includeMedia: true });
     return NextResponse.json({ saved: true, backup, backups: await listContentBackups() }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not create a content backup.";

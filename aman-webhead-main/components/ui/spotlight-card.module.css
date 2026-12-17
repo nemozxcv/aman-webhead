@@ -1,0 +1,62 @@
+.spotlightCard {
+  --spotlight-color: 201, 168, 82;
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  --spotlight-opacity: 0;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: transform 260ms ease;
+}
+
+.spotlightLayer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spotlight-opacity);
+  background: radial-gradient(
+    360px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(var(--spotlight-color), .13),
+    rgba(var(--spotlight-color), .045) 34%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+}
+
+.spotlightCard::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: 1px solid rgba(var(--spotlight-color), .5);
+  content: "";
+  pointer-events: none;
+  opacity: var(--spotlight-opacity);
+  mask-image: radial-gradient(170px circle at var(--spotlight-x) var(--spotlight-y), #000 0%, transparent 100%);
+  transition: opacity 220ms ease;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-width: 0;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spotlightCard:hover { transform: translateY(-2px); }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .spotlightLayer,
+  .spotlightCard::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlightCard,
+  .spotlightLayer,
+  .spotlightCard::after { transition: none; }
+  .spotlightCard:hover { transform: none; }
+}

@@ -47,6 +47,7 @@ import {
 } from "../lib/scrollTarget";
 import { trapFocus } from "../lib/trapFocus";
 import { MOTION_FAILED_EVENT } from "../lib/motionEvents";
+import VisualStudioClientSections from "../components/VisualStudioClientSections";
 
 gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 
@@ -563,16 +564,17 @@ export default function Home() {
   return (
     <>
       <EditorPreviewBridge />
-      {/* React owns this server-rendered mask. It is present in the initial
-          HTML to prevent a hero flash, then removed when the preloader signals
-          completion. Preloader components must not remove it imperatively. */}
-      {!preloaderDone ? (
-        <div
-          id="preloader-mask"
-          aria-hidden="true"
-          style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#0D0B09" }}
-        />
-      ) : null}
+      {/* Server-rendered preloader mask — present in the raw HTML from the
+          first byte so it covers the hero BEFORE any JS runs (PreLoader is
+          dynamic/ssr:false and mounts only after hydration). PreLoader removes
+          it once its own overlay has painted, so there's never a hero flash.
+          Lives here (not the root layout) so non-home routes are never
+          covered by it. */}
+      <div
+        id="preloader-mask"
+        aria-hidden="true"
+        style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#0D0B09" }}
+      />
       {previewMode ? (
         <div className="portfolio-preview-banner" role="status">
           <span>ADMIN PREVIEW · UNPUBLISHED CONTENT VISIBLE</span>
@@ -594,6 +596,7 @@ export default function Home() {
         Skip to main content
       </a>
 
+      <VisualStudioClientSections slug="global-header" preview={previewMode} />
       <nav
         className="nav"
         id="navbar"
@@ -645,10 +648,9 @@ export default function Home() {
             </li>
             <li>
               <a
-                href={previewMode ? "/?preview=1#contact" : "/#contact"}
+                href={previewMode ? "/contact?preview=1" : "/contact"}
                 className={activeId === "contact" ? "is-active" : ""}
                 aria-current={activeId === "contact" ? "location" : undefined}
-                onClick={(event) => goToSection(event, "contact")}
               >
                 <HoverScrambleText text="Contact" />
               </a>
@@ -731,9 +733,8 @@ export default function Home() {
           Services
         </a>
         <a
-          href={previewMode ? "/?preview=1#contact" : "/#contact"}
+          href={previewMode ? "/contact?preview=1" : "/contact"}
           className={activeId === "contact" ? "is-active" : ""}
-          onClick={(event) => goToSection(event, "contact")}
         >
           Contact
         </a>
@@ -879,9 +880,11 @@ export default function Home() {
           </div>
           <div className="stack-veil" aria-hidden="true" />
         </div>
+        <VisualStudioClientSections slug="home" preview={previewMode} />
       </main>
 
       <Footer profile={siteContent.profile} stackLine={builderCopy.footer.stackLine} />
+      <VisualStudioClientSections slug="global-footer" preview={previewMode} />
       <StackTransitions />
       <HeadlineReveal />
       <ScrollVelocitySkew />

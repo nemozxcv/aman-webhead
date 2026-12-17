@@ -9,6 +9,7 @@ type BackupSummary = {
   createdAt: string;
   label: string;
   files: string[];
+  mediaCount: number;
 };
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -122,11 +123,11 @@ export default function BackupManager() {
           <div>
             <p className="admin-eyebrow">AMANWEBHEAD / CONTENT SAFETY</p>
             <h1>Backups <em>& restore.</em></h1>
-            <p className="admin-page-description">Create safe restore points for your portfolio content. Every CMS save also creates an automatic backup before replacing the previous content.</p>
+            <p className="admin-page-description">Create safe restore points for your portfolio content. CMS saves create content safety snapshots. Manual backups and pre-publish snapshots also include uploaded project media.</p>
           </div>
           <div className="admin-heading-stats">
             <div><strong>{backups.length}</strong><span>AVAILABLE BACKUPS</span></div>
-            <div><strong>30</strong><span>MAXIMUM RETAINED</span></div>
+            <div><strong>20</strong><span>MAXIMUM RETAINED</span></div>
           </div>
         </section>
 
@@ -136,7 +137,7 @@ export default function BackupManager() {
           <div>
             <span className="admin-section-kicker">MANUAL RESTORE POINT</span>
             <h2>Create a content backup</h2>
-            <p>Save the current projects, profile content and website settings together before a major edit.</p>
+            <p>Save published content, editable drafts and uploaded project media together before a major edit.</p>
           </div>
           <div className="admin-backup-create-actions">
             <label className="admin-field">
@@ -163,7 +164,7 @@ export default function BackupManager() {
                   <div className="admin-backup-card-copy">
                     <strong>{backup.label}</strong>
                     <span>{new Date(backup.createdAt).toLocaleString()}</span>
-                    <small>{backup.files.join(" · ")}</small>
+                    <small>{backup.files.join(" · ")}{backup.mediaCount ? ` · ${backup.mediaCount} media files` : " · Content only"}</small>
                     <code>{backup.id}</code>
                   </div>
                   <button type="button" className="admin-backup-restore" onClick={() => void restoreBackup(backup)} disabled={Boolean(restoringId)}>
@@ -183,7 +184,7 @@ export default function BackupManager() {
 
         <aside className="admin-backup-warning">
           <strong>What is included?</strong>
-          <p>Backups contain <code>projects.json</code>, <code>site-content.json</code> and <code>site-settings.json</code>. Uploaded images and videos in <code>public/uploads</code>, your resume PDF, source code and environment variables are not included. Keep a separate copy of your project and media folder.</p>
+          <p>Manual backups include published content, draft content and uploaded project images/videos. Backups do not include your source code, resume PDF outside the project media folder, node_modules, or environment variables. Keep a separate copy of the complete project folder as well.</p>
         </aside>
 
         <div className="admin-backup-footer-actions">

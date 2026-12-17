@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import BrandLogo from "@/components/BrandLogo";
+import PublicSiteHeader from "@/components/PublicSiteHeader";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import styles from "./case-study.module.css";
@@ -9,6 +9,9 @@ import { readProjects } from "@/lib/project-store";
 import { readDraftProjects } from "@/lib/draft-content-store";
 import { readSiteSettings } from "@/lib/site-settings-store";
 import type { ProjectContent, ProjectMedia } from "@/lib/project-types";
+import LiquidImageTransition from "@/components/motion/LiquidImageTransition";
+import MagneticLink from "@/components/motion/MagneticLink";
+import VisualStudioPublicRenderer, { VisualStudioGlobalSlot } from "@/components/VisualStudioPublicRenderer";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -131,14 +134,8 @@ export default async function ProjectCaseStudyPage({ params, searchParams }: Pag
     <main className={styles.page} data-layout={project.layoutPreset ?? "standard"}>
       {preview ? <div className={styles.previewBanner}>PRIVATE DRAFT PREVIEW · VISIBLE ONLY TO YOUR ADMIN SESSION</div> : null}
 
-      <header className={styles.header}>
-        <a href={preview ? "/?preview=1#projects" : "/#projects"} className={styles.wordmark} aria-label="Back to AmanWebHead portfolio">
-          <BrandLogo alt="" priority />
-        </a>
-        <a href={preview ? "/?preview=1#projects" : "/#projects"} className={styles.backLink}>
-          <span aria-hidden="true">←</span> Back to selected work
-        </a>
-      </header>
+      <VisualStudioGlobalSlot slot="global-header" previewRequested={preview} />
+      <PublicSiteHeader activePage="work" preview={preview} projectBackLink />
 
       <article className={styles.article}>
         <section className={styles.hero}>
@@ -153,11 +150,11 @@ export default async function ProjectCaseStudyPage({ params, searchParams }: Pag
 
           <div className={styles.heroActions}>
             {liveLink ? (
-              <a href={liveLink.href} target="_blank" rel="noopener noreferrer" className={styles.primaryAction}>
+              <MagneticLink href={liveLink.href} target="_blank" rel="noopener noreferrer" className={styles.primaryAction}>
                 {liveLink.label || "View project"} <span aria-hidden="true">↗</span>
-              </a>
+              </MagneticLink>
             ) : null}
-            <a href={preview ? `/?preview=1#projects` : "/#projects"} className={styles.secondaryAction}>Explore more work</a>
+            <MagneticLink href={preview ? `/?preview=1#projects` : "/#projects"} className={styles.secondaryAction}>Explore more work</MagneticLink>
           </div>
         </section>
 
@@ -212,9 +209,17 @@ export default async function ProjectCaseStudyPage({ params, searchParams }: Pag
             <div className={styles.galleryGrid}>
               {remainingMedia.map((item, index) => (
                 <figure className={styles.galleryItem} key={item.id}>
-                  <div className={`${styles.mediaFrame} ${item.type === "video" ? styles.videoFrame : ""}`}>
-                    <MediaItem item={item} title={project.title} />
-                  </div>
+                  {item.type === "image" ? (
+                    <LiquidImageTransition>
+                      <div className={styles.mediaFrame}>
+                        <MediaItem item={item} title={project.title} />
+                      </div>
+                    </LiquidImageTransition>
+                  ) : (
+                    <div className={`${styles.mediaFrame} ${styles.videoFrame}`}>
+                      <MediaItem item={item} title={project.title} />
+                    </div>
+                  )}
                   {item.alt ? <figcaption>{item.alt}</figcaption> : null}
                 </figure>
               ))}
@@ -246,7 +251,7 @@ export default async function ProjectCaseStudyPage({ params, searchParams }: Pag
         <section className={styles.projectFooter}>
           <span>HAVE A SIMILAR PROJECT IN MIND?</span>
           <h2>Let's build something<br/><em>worth experiencing.</em></h2>
-          <a href={preview ? "/?preview=1#contact" : "/#contact"} className={styles.primaryAction}>Start a conversation <span aria-hidden="true">↗</span></a>
+          <a href={preview ? "/contact?preview=1" : "/contact"} className={styles.primaryAction}>Start a conversation <span aria-hidden="true">↗</span></a>
         </section>
 
         <nav className={styles.projectNavigation} aria-label="Other projects">
@@ -262,12 +267,17 @@ export default async function ProjectCaseStudyPage({ params, searchParams }: Pag
           ) : <span />}
         </nav>
       </article>
+      <VisualStudioPublicRenderer slug="work" previewRequested={preview} />
 
       <footer className={styles.footer}>
         <a href={preview ? "/?preview=1" : "/"}>AmanWebHead</a>
+        <nav aria-label="Footer navigation">
+          <a href="/#projects">Work</a><a href="/about">About</a><a href="/experience">Experience</a><a href="/services">Services</a><a href="/contact">Contact</a>
+        </nav>
         <span>© {new Date().getFullYear()} Aman Kumar</span>
-        <a href={preview ? "/?preview=1#projects" : "/#projects"}>Back to portfolio ↑</a>
+        <a href={preview ? "/contact?preview=1" : "/contact"}>Discuss a project ↗</a>
       </footer>
+      <VisualStudioGlobalSlot slot="global-footer" previewRequested={preview} />
     </main>
   );
 }

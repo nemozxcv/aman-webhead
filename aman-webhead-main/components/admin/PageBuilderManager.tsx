@@ -391,6 +391,7 @@ export default function PageBuilderManager() {
             <p className="admin-page-description">Choose a section, change its content or adjust its spacing. You don't need to understand the page structure to make edits.</p>
           </div>
           <div className="admin-builder-heading-actions">
+            <a href="/admin/visual-studio" className="admin-quiet-button">Open Visual Studio ↗</a>
             <a href="/?preview=1" target="_blank" rel="noreferrer" className="admin-quiet-button">Preview website ↗</a>
             <button type="button" className="admin-save-button" onClick={saveDraft} disabled={saving || loading || !dirty}>{saving ? "Saving…" : "Save changes"}</button>
           </div>

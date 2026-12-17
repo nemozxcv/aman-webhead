@@ -4,6 +4,7 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "@/lib/admin-auth";
 import { readProjects } from "@/lib/project-store";
+import { readDraftProjects } from "@/lib/draft-content-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,20 @@ function classifyExtension(extension: string) {
 
 function safeName(value: string) {
   return value.normalize("NFKD").replace(/[^a-zA-Z0-9-_]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "portfolio-media";
+}
+
+function detectMediaMime(bytes: Buffer): string | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (bytes.length >= 6 && (bytes.subarray(0, 6).toString("ascii") === "GIF87a" || bytes.subarray(0, 6).toString("ascii") === "GIF89a")) return "image/gif";
+  if (bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  if (bytes.length >= 12 && bytes.toString("ascii", 4, 8) === "ftyp") {
+    const brand = bytes.toString("ascii", 8, 12);
+    if (["avif", "avis"].includes(brand)) return "image/avif";
+    return "video/mp4";
+  }
+  if (bytes.length >= 4 && bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return "video/webm";
+  return null;
 }
 
 function publicUrl(filename: string) {
@@ -95,14 +110,18 @@ export async function POST(request: NextRequest) {
       const limit = kind.type === "image" ? "20 MB" : "100 MB";
       return NextResponse.json({ error: `${kind.type === "image" ? "Images" : "Videos"} must be smaller than ${limit}.` }, { status: 413 });
     }
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const detectedMime = detectMediaMime(bytes);
+    if (!detectedMime || detectedMime !== kind.mime) {
+      return NextResponse.json({ error: "The uploaded file contents do not match a supported image or video format." }, { status: 415 });
+    }
     if (file.type && file.type !== kind.mime && !(extension === ".jpg" && file.type === "image/pjpeg")) {
-      return NextResponse.json({ error: "The file extension and detected media type do not match." }, { status: 415 });
+      return NextResponse.json({ error: "The file extension and browser media type do not match." }, { status: 415 });
     }
 
     const stem = safeName(path.basename(file.name, extension));
     const filename = `${randomUUID().slice(0, 8)}-${stem}${extension}`;
     await mkdir(MEDIA_DIRECTORY, { recursive: true });
-    const bytes = Buffer.from(await file.arrayBuffer());
     await writeFile(path.join(MEDIA_DIRECTORY, filename), bytes, { flag: "wx" });
 
     return NextResponse.json({
@@ -130,8 +149,8 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Invalid media path." }, { status: 400 });
     }
 
-    const projects = await readProjects();
-    const inUse = projects.some((project) =>
+    const [publishedProjects, draftProjects] = await Promise.all([readProjects(), readDraftProjects()]);
+    const inUse = [...publishedProjects, ...draftProjects].some((project) =>
       project.images.includes(body.url as string) ||
       (project.media ?? []).some((item) => item.src === body.url || item.poster === body.url),
     );

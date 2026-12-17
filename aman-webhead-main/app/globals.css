@@ -2122,6 +2122,24 @@ select:focus-visible,
   color: var(--ink-4);
 }
 
+.footer-navigation {
+  max-width: var(--container-max);
+  margin: 18px auto 0;
+  padding: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+.footer-navigation a {
+  color: var(--ink-3);
+  font: 10px/1.5 var(--font-jetbrains), monospace;
+  letter-spacing: .04em;
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+.footer-navigation a:hover { color: var(--accent); }
+
 .footer-sub {
   max-width: var(--container-max);
   /* aligned to the same edges as the main row's outer cells */
@@ -2163,6 +2181,7 @@ select:focus-visible,
     justify-self: center;
   }
 
+  .footer-navigation { justify-content: center; gap: 12px 18px; }
   .footer-sub {
     flex-direction: column;
     align-items: center;
@@ -4582,4 +4601,122 @@ canvas.glass-image-canvas {
     display: none !important;
   }
 }
-\n\n@keyframes aman-static-loader-caret {\n  50% { opacity: 0; }\n}\n
+
+
+/* Dedicated Contact page — shares the inquiry form system without the modal shell. */
+.contact-page-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, .72fr) minmax(0, 1.28fr);
+  gap: clamp(34px, 7vw, 104px);
+  align-items: start;
+  padding: clamp(54px, 8vw, 112px) 0 clamp(72px, 10vw, 140px);
+  border-top: 1px solid var(--border-subtle);
+}
+.contact-page-aside { position: sticky; top: 36px; }
+.contact-page-aside h2, .contact-page-form-heading h2 {
+  margin: 15px 0 13px;
+  color: var(--ink-0);
+  font: 700 clamp(25px, 3.1vw, 39px)/1.06 var(--font-space-grotesk, var(--font-jakarta)), sans-serif;
+  letter-spacing: -.045em;
+}
+.contact-page-aside > p, .contact-page-form-heading > p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--ink-2);
+  font: 13px/1.8 var(--font-jakarta), sans-serif;
+}
+.contact-page-links { display: grid; margin-top: 32px; border-top: 1px solid var(--border-subtle); }
+.contact-page-links a {
+  display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid var(--border-subtle); text-decoration: none;
+}
+.contact-page-links a span { color: var(--ink-3); font: 600 9px/1.4 var(--font-jetbrains), monospace; letter-spacing: .12em; text-transform: uppercase; }
+.contact-page-links a strong { grid-column: 1; color: var(--ink-1); font: 600 12px/1.5 var(--font-jakarta), sans-serif; overflow-wrap: anywhere; }
+.contact-page-links a i { grid-column: 2; grid-row: 1 / span 2; color: var(--accent, #c9a852); font-style: normal; font-size: 17px; transition: transform .2s ease; }
+.contact-page-links a:hover i { transform: translate(3px,-3px); }
+.contact-page-note { display: flex; align-items: center; gap: 9px; margin-top: 25px; color: var(--ink-3); font: 10px/1.5 var(--font-jakarta), sans-serif; }
+.contact-page-note-dot { width: 7px; height: 7px; border-radius: 50%; background: #9dbb78; box-shadow: 0 0 12px rgba(157,187,120,.5); }
+.contact-page-form-shell { min-width: 0; padding: clamp(22px, 3.6vw, 40px); border: 1px solid rgba(201,168,82,.22); border-radius: 6px; background: linear-gradient(145deg, rgba(31,26,18,.68), rgba(12,10,8,.78)); }
+.contact-page-form-heading { padding-bottom: 22px; border-bottom: 1px solid var(--border-subtle); }
+.contact-page-form-heading h2 em { color: var(--accent, #c9a852); font-family: Georgia, serif; font-weight: 400; }
+.contact-page-form { padding-top: 23px; }
+.contact-page-form .inquiry-form-grid { gap: 18px; }
+.contact-page-form .inquiry-form-grid input, .contact-page-form .inquiry-form-grid select, .contact-page-form .inquiry-form-grid textarea { min-height: 46px; }
+.contact-page-form .inquiry-form-grid textarea { min-height: 150px; }
+.contact-page-form .inquiry-form-footer { align-items: flex-start; }
+@media (max-width: 760px) {
+  .contact-page-layout { grid-template-columns: 1fr; gap: 38px; }
+  .contact-page-aside { position: static; }
+}
+@media (max-width: 620px) {
+  .contact-page-form-shell { padding: 22px 17px; }
+  .contact-page-form .inquiry-form-grid { grid-template-columns: 1fr; gap: 14px; }
+  .contact-page-form .inquiry-field-wide { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .contact-page-links a i { transition: none; } }
+
+
+@media (prefers-reduced-motion: reduce) { .footer-navigation a { transition: none; } }
+
+/* Phase 22 — focused motion enhancements */
+.aman-variable-heading {
+  font-variation-settings: "wght" 520;
+  transition: font-variation-settings 420ms cubic-bezier(.2,.75,.25,1), letter-spacing 420ms cubic-bezier(.2,.75,.25,1);
+  will-change: font-variation-settings;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aman-variable-heading:hover {
+    font-variation-settings: "wght" 680;
+    letter-spacing: -.045em;
+  }
+}
+.aman-magnetic-link {
+  --magnetic-x: 0px;
+  --magnetic-y: 0px;
+  transform: translate3d(var(--magnetic-x), var(--magnetic-y), 0);
+  transition: transform 260ms cubic-bezier(.2,.75,.25,1), background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+  will-change: transform;
+}
+.aman-magnetic-link.is-magnetic-active { transition-duration: 90ms, 220ms, 220ms, 220ms; }
+.aman-cta-magnetic { position: relative; z-index: 2; }
+.aman-liquid-frame { display: block; width: 100%; min-width: 0; }
+.aman-liquid-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.aman-liquid-image { width: 100%; height: 100%; }
+.aman-liquid-image img { transition: transform 850ms cubic-bezier(.2,.75,.25,1), filter 180ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .aman-liquid-frame:hover .aman-liquid-image img {
+    transform: scale(1.035);
+    filter: var(--aman-liquid-filter);
+  }
+}
+.aman-webgl-cta { position: relative; isolation: isolate; overflow: hidden; }
+.aman-webgl-cta > h2 { position: relative; z-index: 2; }
+.aman-ambient-webgl { position: absolute; z-index: 0; inset: -12% -4%; pointer-events: none; opacity: .52; }
+.aman-ambient-webgl canvas { display: block; width: 100% !important; height: 100% !important; }
+.aman-ambient-fallback { position: absolute; inset: 0; background: radial-gradient(ellipse at 75% 45%, rgba(201,168,82,.12), transparent 55%); }
+@media (max-width: 700px) {
+  .aman-ambient-webgl { opacity: .32; inset: 0; }
+  .aman-variable-heading { transition-duration: 240ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aman-variable-heading, .aman-magnetic-link, .aman-liquid-image img { transition: none !important; }
+  .aman-liquid-frame:hover .aman-liquid-image img { transform: none; filter: none; }
+}
+
+/* Visual Studio published sections — shared public renderer */
+.vs-public-page { width: 100%; color: inherit; }
+.vs-public-container { box-sizing: border-box; width: 100%; margin-inline: auto; }
+.vs-public-button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; text-decoration: none; transition: transform .25s ease, opacity .25s ease; }
+.vs-public-button:hover { transform: translateY(-2px); }
+.vs-public-data-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.vs-public-data-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 22px; border: 1px solid rgba(190,170,120,.24); border-radius: 14px; color: inherit; text-decoration: none; background: rgba(255,255,255,.025); transition: border-color .25s ease, transform .25s ease, background .25s ease; }
+.vs-public-data-card:hover { transform: translateY(-4px); border-color: rgba(190,170,120,.65); background: rgba(255,255,255,.05); }
+.vs-public-data-card > span,.vs-public-data-card > small { opacity: .65; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.vs-public-data-card > strong { font-size: clamp(1.15rem,2vw,1.7rem); line-height: 1.15; }
+.vs-public-data-card p { margin: 0; opacity: .78; line-height: 1.55; }
+.vs-public-data-card img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.vs-public-marquee { overflow: hidden; white-space: nowrap; }
+.vs-public-marquee span { display: inline-block; min-width: max-content; animation: vs-public-marquee 24s linear infinite; }
+@keyframes vs-public-marquee { to { transform: translateX(-33.333%); } }
+@media (max-width: 760px) { .vs-public-data-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .vs-public-marquee span { animation: none; } .vs-public-button,.vs-public-data-card { transition: none; } }

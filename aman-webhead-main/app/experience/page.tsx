@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PublicContentPage from "@/components/PublicContentPage";
 import styles from "@/components/public-content-pages.module.css";
 import { buildContentPageMetadata, getContentPageData } from "@/lib/content-page-data";
+import MagneticLink from "@/components/motion/MagneticLink";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,7 +13,8 @@ type PageProps = {
 
 function wantsPreview(query: Record<string, string | string[] | undefined>) {
   const value = query.preview;
-  return value === "1" || (Array.isArray(value) && value.includes("1"));
+  const builderPreview = query["vs-preview"];
+  return value === "1" || (Array.isArray(value) && value.includes("1")) || builderPreview === "1" || (Array.isArray(builderPreview) && builderPreview.includes("1"));
 }
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
@@ -39,7 +41,7 @@ export default async function ExperiencePage({ searchParams }: PageProps) {
     >
       <section className={styles.hero}>
         <p className={styles.eyebrow}>EXPERIENCE / DELIVERY</p>
-        <h1>Work shaped by<br /><em>real-world builds.</em></h1>
+        <h1 className="aman-variable-heading">Work shaped by<br /><em>real-world builds.</em></h1>
         <p className={styles.heroLead}>
           A record of professional roles, responsibilities and delivery highlights from {content.profile.fullName}.
         </p>
@@ -53,7 +55,7 @@ export default async function ExperiencePage({ searchParams }: PageProps) {
       <section className={styles.section}>
         <div className={styles.sectionIndex}>01 / PROFESSIONAL EXPERIENCE</div>
         <div className={styles.sectionBody}>
-          <h2>Roles and responsibilities.</h2>
+          <h2 className="aman-variable-heading">Roles and responsibilities.</h2>
           <div className={styles.timeline}>
             {content.experience.map((entry, index) => (
               <article className={styles.timelineItem} key={entry.id}>
@@ -76,7 +78,7 @@ export default async function ExperiencePage({ searchParams }: PageProps) {
       <section className={styles.section}>
         <div className={styles.sectionIndex}>02 / EDUCATION</div>
         <div className={styles.sectionBody}>
-          <h2>Education and qualifications.</h2>
+          <h2 className="aman-variable-heading">Education and qualifications.</h2>
           <div className={styles.cardGrid}>
             {content.education.map((entry) => (
               <article className={styles.card} key={entry.id}>
@@ -92,8 +94,8 @@ export default async function ExperiencePage({ searchParams }: PageProps) {
       </section>
 
       <section className={styles.cta}>
-        <h2>Interested in working<br />together?</h2>
-        <a href={preview ? "/?preview=1#contact" : "/#contact"}>Start a conversation <span aria-hidden="true">↗</span></a>
+        <h2 className="aman-variable-heading">Interested in working<br />together?</h2>
+        <MagneticLink href={preview ? "/contact?preview=1" : "/contact"} className="aman-cta-magnetic">Start a conversation <span aria-hidden="true">↗</span></MagneticLink>
       </section>
     </PublicContentPage>
   );

@@ -52,31 +52,40 @@ export default function StaticPreLoader({ onComplete }: StaticPreLoaderProps) {
     const previousOverflow = root.style.overflow;
     root.style.overflow = "hidden";
     getLenis()?.stop();
+    document.getElementById("preloader-mask")?.remove();
 
     let disposed = false;
-    let scrollLocked = true;
-    const unlockScroll = () => {
-      if (!scrollLocked) return;
-      scrollLocked = false;
+    let scrollLockReleased = false;
+    const timers: number[] = [];
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Release the lock when the visual loader finishes, not only when this
+    // React component unmounts. setMounted(false) hides the loader's DOM but
+    // does not unmount the component, so an unmount-only cleanup leaves the
+    // document permanently overflow:hidden on touch devices.
+    const releaseScrollLock = () => {
+      if (scrollLockReleased) return;
+      scrollLockReleased = true;
       root.style.overflow = previousOverflow;
       getLenis()?.start();
     };
 
-    const timers: number[] = [];
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const finish = () => {
       if (disposed) return;
-      // mounted=false only hides this component; it does not unmount it.
-      // Unlock native scrolling at the handoff instead of waiting for cleanup.
-      unlockScroll();
       onCompleteRef.current();
       if (prefersReduced) {
         setMounted(false);
+        releaseScrollLock();
         return;
       }
       setLeaving(true);
-      timers.push(window.setTimeout(() => setMounted(false), 460));
+      timers.push(
+        window.setTimeout(() => {
+          if (disposed) return;
+          setMounted(false);
+          releaseScrollLock();
+        }, 460),
+      );
     };
 
     if (prefersReduced) {
@@ -95,7 +104,7 @@ export default function StaticPreLoader({ onComplete }: StaticPreLoaderProps) {
     return () => {
       disposed = true;
       timers.forEach(window.clearTimeout);
-      unlockScroll();
+      releaseScrollLock();
     };
   }, []);
 

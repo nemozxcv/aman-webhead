@@ -384,6 +384,7 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
   useEffect(() => {
     if (!loaderSnapshot.stageReady || staticFallback) return;
     const raf = requestAnimationFrame(() => {
+      document.getElementById("preloader-mask")?.remove();
       setLines((current) =>
         current.includes("> VISUAL STAGE READY [OK]")
           ? current
@@ -442,6 +443,7 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
   useEffect(() => {
     if (!staticFallback || isComplete) return;
     loaderControls.setActive(false);
+    document.getElementById("preloader-mask")?.remove();
 
     const fireHandoff = () => {
       if (staticHandoffFiredRef.current) return;
@@ -560,6 +562,7 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
 
     // Backstop: guarantee the hero mask is gone before the burn dissolves to
     // reveal the page (idempotent — no-op if already removed by onCreated).
+    document.getElementById("preloader-mask")?.remove();
 
     /* failsafe path may arrive before READY printed — snap it in */
     if (!readyInjectedRef.current) {

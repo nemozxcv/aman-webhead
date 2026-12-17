@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import PublicContentPage from "@/components/PublicContentPage";
 import styles from "@/components/public-content-pages.module.css";
 import { buildContentPageMetadata, getContentPageData } from "@/lib/content-page-data";
+import MagneticLink from "@/components/motion/MagneticLink";
+import AmbientWebGL from "@/components/motion/AmbientWebGL";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,7 +14,8 @@ type PageProps = {
 
 function wantsPreview(query: Record<string, string | string[] | undefined>) {
   const value = query.preview;
-  return value === "1" || (Array.isArray(value) && value.includes("1"));
+  const builderPreview = query["vs-preview"];
+  return value === "1" || (Array.isArray(value) && value.includes("1")) || builderPreview === "1" || (Array.isArray(builderPreview) && builderPreview.includes("1"));
 }
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
@@ -41,7 +44,7 @@ export default async function AboutPage({ searchParams }: PageProps) {
     >
       <section className={styles.hero}>
         <p className={styles.eyebrow}>ABOUT / AMANWEBHEAD</p>
-        <h1>Built for the web.<br /><em>Grounded in delivery.</em></h1>
+        <h1 className="aman-variable-heading">Built for the web.<br /><em>Grounded in delivery.</em></h1>
         <p className={styles.heroLead}>
           {content.profile.fullName} — {content.profile.role}. {content.profile.experienceLabel} across website development, e-commerce and digital delivery.
         </p>
@@ -55,7 +58,7 @@ export default async function AboutPage({ searchParams }: PageProps) {
       <section className={styles.section}>
         <div className={styles.sectionIndex}>01 / THE PROFILE</div>
         <div className={styles.sectionBody}>
-          <h2>A practical approach to building digital experiences.</h2>
+          <h2 className="aman-variable-heading">A practical approach to building digital experiences.</h2>
           <div className={styles.copy}>
             {content.profile.bioParagraphs.map((paragraph, index) => <p key={`bio-${index}`}>{paragraph}</p>)}
           </div>
@@ -65,7 +68,7 @@ export default async function AboutPage({ searchParams }: PageProps) {
       <section className={styles.section}>
         <div className={styles.sectionIndex}>02 / EDUCATION</div>
         <div className={styles.sectionBody}>
-          <h2>Learning behind the work.</h2>
+          <h2 className="aman-variable-heading">Learning behind the work.</h2>
           <div className={styles.cardGrid}>
             {education.map((entry) => (
               <article className={styles.card} key={entry.id}>
@@ -83,16 +86,17 @@ export default async function AboutPage({ searchParams }: PageProps) {
       <section className={styles.section}>
         <div className={styles.sectionIndex}>03 / TOOLKIT</div>
         <div className={styles.sectionBody}>
-          <h2>Tools and technologies in the workflow.</h2>
+          <h2 className="aman-variable-heading">Tools and technologies in the workflow.</h2>
           <ul className={styles.pillList}>
             {content.skills.map((skill) => <li key={skill}>{skill}</li>)}
           </ul>
         </div>
       </section>
 
-      <section className={styles.cta}>
-        <h2>Want to see the work<br />behind the experience?</h2>
-        <a href={preview ? "/?preview=1#projects" : "/#projects"}>Explore selected work <span aria-hidden="true">↗</span></a>
+      <section className={`${styles.cta} aman-webgl-cta`}>
+        <AmbientWebGL />
+        <h2 className="aman-variable-heading">Want to see the work<br />behind the experience?</h2>
+        <MagneticLink href={preview ? "/?preview=1#projects" : "/#projects"} className="aman-cta-magnetic">Explore selected work <span aria-hidden="true">↗</span></MagneticLink>
       </section>
     </PublicContentPage>
   );

@@ -173,7 +173,7 @@ export default function MediaLibrary() {
       if (!response.ok) throw new Error(result.error || "Could not add media to this project.");
       setProjects(result.projects as ProjectContent[]);
       setSelected([]);
-      setNotice({ type: "success", message: `Added ${items.length} media item(s) to ${targetProject.title}. Save is complete.` });
+      setNotice({ type: "success", message: `Added ${items.length} media item(s) to ${targetProject.title}. Gallery changes saved as a draft. Publish the project when ready.` });
     } catch (error) { showError(error); }
     finally { setSavingGallery(false); }
   }
@@ -192,7 +192,7 @@ export default function MediaLibrary() {
       if (response.status === 401) { window.location.replace("/admin/login"); return; }
       if (!response.ok) throw new Error(result.error || "Could not update this gallery.");
       setProjects(result.projects as ProjectContent[]);
-      setNotice({ type: "success", message: `Gallery updated for ${targetProject.title}.` });
+      setNotice({ type: "success", message: `Gallery draft updated for ${targetProject.title}. Publish the project when ready.` });
     } catch (error) { showError(error); }
     finally { setSavingGallery(false); }
   }

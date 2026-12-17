@@ -1,12 +1,22 @@
-import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 
 const DATA_DIRECTORY = path.join(process.cwd(), "data");
 const BACKUP_DIRECTORY = path.join(DATA_DIRECTORY, "backups");
-const CONTENT_FILES = ["projects.json", "site-content.json", "site-settings.json"] as const;
-const MAX_BACKUPS = 30;
+const MEDIA_DIRECTORY = path.join(process.cwd(), "public", "uploads", "projects");
+const CONTENT_FILES = [
+  "projects.json",
+  "site-content.json",
+  "site-settings.json",
+  "draft-projects.json",
+  "draft-site-content.json",
+  "draft-site-settings.json",
+] as const;
+const MAX_BACKUPS = 20;
 const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_MEDIA_BACKUP_BYTES = 500 * 1024 * 1024;
+const MAX_MEDIA_FILE_BYTES = 100 * 1024 * 1024;
 
 export type ContentFileName = (typeof CONTENT_FILES)[number];
 export interface ContentBackup {
@@ -14,12 +24,14 @@ export interface ContentBackup {
   createdAt: string;
   label: string;
   files: Partial<Record<ContentFileName, unknown>>;
+  mediaFiles?: string[];
 }
 export interface ContentBackupSummary {
   id: string;
   createdAt: string;
   label: string;
   files: ContentFileName[];
+  mediaCount: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -33,6 +45,13 @@ function safeBackupId(value: unknown): string {
   return value;
 }
 
+function safeMediaFilename(value: unknown): string {
+  if (typeof value !== "string" || !value || value !== path.basename(value) || value.includes("..") || value.includes("\\") || value.includes("/")) {
+    throw new Error("A backup contains an invalid media filename.");
+  }
+  return value;
+}
+
 async function ensureBackupDirectory() {
   await mkdir(BACKUP_DIRECTORY, { recursive: true });
 }
@@ -41,18 +60,46 @@ async function readCurrentFiles(): Promise<Partial<Record<ContentFileName, unkno
   const files: Partial<Record<ContentFileName, unknown>> = {};
   for (const filename of CONTENT_FILES) {
     try {
-      const fullPath = path.join(DATA_DIRECTORY, filename);
+      const fullPath = filename.startsWith("draft-")
+        ? path.join(DATA_DIRECTORY, "drafts", filename.replace(/^draft-/, ""))
+        : path.join(DATA_DIRECTORY, filename);
       const raw = await readFile(fullPath, "utf8");
       if (Buffer.byteLength(raw, "utf8") > MAX_BACKUP_FILE_BYTES) {
         throw new Error(`${filename} is too large to include in a content backup.`);
       }
       files[filename] = JSON.parse(raw) as unknown;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
-      throw error;
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
   }
   return files;
+}
+
+async function copyMediaIntoBackup(id: string): Promise<string[]> {
+  await mkdir(MEDIA_DIRECTORY, { recursive: true });
+  const entries = await readdir(MEDIA_DIRECTORY, { withFileTypes: true });
+  const mediaEntries = entries.filter((entry) => entry.isFile());
+  let totalBytes = 0;
+  const names: string[] = [];
+  const destinationDirectory = path.join(BACKUP_DIRECTORY, `${id}-media`);
+  await mkdir(destinationDirectory, { recursive: true });
+  try {
+    for (const entry of mediaEntries) {
+      const filename = safeMediaFilename(entry.name);
+      const source = path.join(MEDIA_DIRECTORY, filename);
+      const details = await stat(source);
+      if (details.size > MAX_MEDIA_FILE_BYTES) throw new Error(`${filename} exceeds the media backup file limit.`);
+      totalBytes += details.size;
+      if (totalBytes > MAX_MEDIA_BACKUP_BYTES) throw new Error("The media library exceeds the 500 MB backup limit. Remove unused large files or back up content without media.");
+      await copyFile(source, path.join(destinationDirectory, filename));
+      names.push(filename);
+    }
+    return names;
+  } catch (error) {
+    const copied = await readdir(destinationDirectory).catch(() => []);
+    await Promise.all(copied.map((filename) => unlink(path.join(destinationDirectory, filename)).catch(() => undefined)));
+    throw error;
+  }
 }
 
 async function pruneOldBackups() {
@@ -61,11 +108,17 @@ async function pruneOldBackups() {
     .sort()
     .reverse();
   for (const entry of entries.slice(MAX_BACKUPS)) {
+    const id = entry.slice(0, -5);
     await unlink(path.join(BACKUP_DIRECTORY, entry)).catch(() => undefined);
+    const mediaDirectory = path.join(BACKUP_DIRECTORY, `${id}-media`);
+    const media = await readdir(mediaDirectory).catch(() => []);
+    await Promise.all(media.map((filename) => unlink(path.join(mediaDirectory, filename)).catch(() => undefined)));
+    const { rmdir } = await import("node:fs/promises");
+    await rmdir(mediaDirectory).catch(() => undefined);
   }
 }
 
-export async function createContentBackup(label = "Manual backup"): Promise<ContentBackupSummary> {
+export async function createContentBackup(label = "Manual backup", options: { includeMedia?: boolean } = {}): Promise<ContentBackupSummary> {
   await ensureBackupDirectory();
   const files = await readCurrentFiles();
   const includedFiles = CONTENT_FILES.filter((filename) => Object.prototype.hasOwnProperty.call(files, filename));
@@ -76,19 +129,29 @@ export async function createContentBackup(label = "Manual backup"): Promise<Cont
   const now = new Date();
   const timestamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const id = `${timestamp}-${randomBytes(4).toString("hex")}`;
+  const includeMedia = options.includeMedia === true;
+  let mediaFiles: string[] = [];
+  if (includeMedia) mediaFiles = await copyMediaIntoBackup(id);
+
   const backup: ContentBackup = {
     id,
     createdAt: now.toISOString(),
     label: typeof label === "string" && label.trim() ? label.trim().slice(0, 100) : "Manual backup",
     files,
+    ...(includeMedia ? { mediaFiles } : {}),
   };
   const destination = path.join(BACKUP_DIRECTORY, `${id}.json`);
   const temporary = `${destination}.${process.pid}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(backup, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
-  await rename(temporary, destination);
+  try {
+    await writeFile(temporary, `${JSON.stringify(backup, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+    await rename(temporary, destination);
+  } catch (error) {
+    await unlink(temporary).catch(() => undefined);
+    throw error;
+  }
   await pruneOldBackups();
 
-  return { id, createdAt: backup.createdAt, label: backup.label, files: includedFiles };
+  return { id, createdAt: backup.createdAt, label: backup.label, files: includedFiles, mediaCount: mediaFiles.length };
 }
 
 export async function listContentBackups(): Promise<ContentBackupSummary[]> {
@@ -108,6 +171,7 @@ export async function listContentBackups(): Promise<ContentBackupSummary[]> {
         createdAt: backup.createdAt,
         label: typeof backup.label === "string" ? backup.label.slice(0, 100) : "Content backup",
         files,
+        mediaCount: Array.isArray(backup.mediaFiles) ? backup.mediaFiles.length : 0,
       });
     } catch {
       // Ignore malformed backup files and keep the rest of the list usable.
@@ -134,10 +198,27 @@ export async function readContentBackup(idInput: unknown): Promise<ContentBackup
   for (const filename of CONTENT_FILES) {
     if (Object.prototype.hasOwnProperty.call(parsed.files, filename)) files[filename] = parsed.files[filename];
   }
+  const mediaFiles = Array.isArray(parsed.mediaFiles) ? parsed.mediaFiles.map(safeMediaFilename) : undefined;
   return {
     id,
     createdAt: parsed.createdAt,
     label: typeof parsed.label === "string" ? parsed.label.slice(0, 100) : "Content backup",
     files,
+    ...(mediaFiles ? { mediaFiles } : {}),
   };
+}
+
+export async function restoreBackupMedia(backup: ContentBackup): Promise<number> {
+  if (!backup.mediaFiles?.length) return 0;
+  const sourceDirectory = path.join(BACKUP_DIRECTORY, `${backup.id}-media`);
+  await mkdir(MEDIA_DIRECTORY, { recursive: true });
+  let restored = 0;
+  for (const filename of backup.mediaFiles) {
+    const safeName = safeMediaFilename(filename);
+    const source = path.join(sourceDirectory, safeName);
+    const destination = path.join(MEDIA_DIRECTORY, safeName);
+    await copyFile(source, destination);
+    restored += 1;
+  }
+  return restored;
 }

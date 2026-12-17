@@ -2,7 +2,7 @@ import { access } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "@/lib/admin-auth";
-import { readProjects, writeProjects } from "@/lib/project-store";
+import { readDraftProjects, writeDraftProjects } from "@/lib/draft-content-store";
 import type { ProjectContent, ProjectMedia } from "@/lib/project-types";
 
 export const runtime = "nodejs";
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     if (typeof body.projectId !== "string") return NextResponse.json({ error: "Choose a project first." }, { status: 400 });
     const incoming = cleanUploadedMedia(body.items);
     await ensureUploadedFiles(incoming);
-    const projects = await readProjects();
+    const projects = await readDraftProjects();
     const index = projects.findIndex((project) => project.id === body.projectId);
     if (index < 0) return NextResponse.json({ error: "Project not found." }, { status: 404 });
 
@@ -92,8 +92,8 @@ export async function POST(request: NextRequest) {
     const combined = [...current, ...additions];
     if (combined.length > 20) return NextResponse.json({ error: "This project gallery has a 20-item limit. Remove media before adding more." }, { status: 400 });
     const next = projects.map((project, projectIndex) => projectIndex === index ? { ...project, images: [], imageAlts: [], media: combined } : project);
-    const saved = await writeProjects(next);
-    return NextResponse.json({ saved: true, projects: saved, media: combined }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
+    const saved = await writeDraftProjects(next);
+    return NextResponse.json({ saved: true, storage: "draft", projects: saved, media: combined }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not add media to the project.";
     return NextResponse.json({ error: message }, { status: 400 });
@@ -107,10 +107,10 @@ export async function PUT(request: NextRequest) {
     if (typeof body.projectId !== "string") return NextResponse.json({ error: "Choose a project first." }, { status: 400 });
     const media = cleanUploadedMedia(body.media);
     await ensureUploadedFiles(media);
-    const projects = await readProjects();
+    const projects = await readDraftProjects();
     if (!projects.some((project) => project.id === body.projectId)) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-    const saved = await writeProjects(projects.map((project) => project.id === body.projectId ? { ...project, images: [], imageAlts: [], media } : project));
-    return NextResponse.json({ saved: true, projects: saved, media }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
+    const saved = await writeDraftProjects(projects.map((project) => project.id === body.projectId ? { ...project, images: [], imageAlts: [], media } : project));
+    return NextResponse.json({ saved: true, storage: "draft", projects: saved, media }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not update the project gallery.";
     return NextResponse.json({ error: message }, { status: 400 });
@@ -122,14 +122,14 @@ export async function DELETE(request: NextRequest) {
   try {
     const body = await request.json() as { projectId?: unknown; src?: unknown };
     if (typeof body.projectId !== "string" || typeof body.src !== "string") return NextResponse.json({ error: "Project and media are required." }, { status: 400 });
-    const projects = await readProjects();
+    const projects = await readDraftProjects();
     if (!projects.some((project) => project.id === body.projectId)) return NextResponse.json({ error: "Project not found." }, { status: 404 });
     const currentProject = projects.find((project) => project.id === body.projectId)!;
     const current = legacyGallery(currentProject);
     const media = current.filter((item) => item.src !== body.src);
     if (media.length === current.length) return NextResponse.json({ error: "That media item is not in this project gallery." }, { status: 404 });
-    const saved = await writeProjects(projects.map((project) => project.id === body.projectId ? { ...project, images: [], imageAlts: [], media } : project));
-    return NextResponse.json({ saved: true, projects: saved, media }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
+    const saved = await writeDraftProjects(projects.map((project) => project.id === body.projectId ? { ...project, images: [], imageAlts: [], media } : project));
+    return NextResponse.json({ saved: true, storage: "draft", projects: saved, media }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not remove media from the project.";
     return NextResponse.json({ error: message }, { status: 400 });

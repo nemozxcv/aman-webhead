@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-  const contentPages = ["/about", "/experience", "/services"].map((pathname) => ({
+  const contentPages = ["/about", "/experience", "/services", "/contact"].map((pathname) => ({
     url: new URL(pathname, settings.siteUrl).toString(),
     lastModified: new Date(),
     changeFrequency: "monthly" as const,

@@ -26,7 +26,7 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
+  weight: "300 700",
 });
 
 const jetbrainsMono = JetBrains_Mono({

@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     if (!before.hasUnpublishedChanges) {
       return NextResponse.json({ published: false, message: "There are no saved draft changes to publish.", status: before });
     }
-    await createContentBackup("Before global publish");
+    await createContentBackup("Before global publish", { includeMedia: true });
     const result = await publishAllDrafts();
     const status = await getDraftWorkflowStatus();
     return NextResponse.json({ published: true, ...result, status, message: "All saved draft changes are now live." }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });

@@ -141,7 +141,10 @@
 .projectNavigation a > span { color: var(--case-dim); font-size: 9px; }
 .projectNavigation a > strong { color: var(--case-text); font: 600 clamp(14px, 2vw, 20px)/1.35 var(--font-display), sans-serif; transition: color .2s ease; }
 .projectNavigation a:hover > strong { color: var(--case-gold); }
-.footer { min-height: 100px; color: var(--case-dim); font: 10px/1.5 var(--font-jetbrains), monospace; }
+.footer { min-height: 100px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; color: var(--case-dim); font: 10px/1.5 var(--font-jetbrains), monospace; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.footer a { color: var(--case-muted); text-decoration: none; transition: color .2s ease; }
+.footer a:hover { color: var(--case-gold); }
 @media (max-width: 900px) {
   .header, .footer, .article { width: min(100% - 48px, 1240px); }
   .metaGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -167,7 +170,8 @@
   .detailsGrid { padding: 68px 0 76px; }
   .projectFooter { padding: 78px 0; }
   .projectNavigation a { padding: 20px 12px; }
-  .footer { min-height: 84px; gap: 12px; flex-wrap: wrap; }
+  .footer { min-height: 84px; gap: 12px; flex-wrap: wrap; padding: 18px 0; }
+  .footer nav { width: 100%; order: 3; gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .backLink, .footer a, .primaryAction, .secondaryAction, .projectNavigation a > strong { transition: none; }
